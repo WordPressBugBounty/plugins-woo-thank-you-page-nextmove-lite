@@ -29,7 +29,7 @@ class XLWCTY_remove_builder {
 	}
 
 	public function change_preview_link_for_builder( $link ) {
-		if ( isset( $_REQUEST['fl_builder'] ) ) {
+		if ( isset( $_REQUEST['fl_builder'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
 			$link = add_query_arg( array( 'fl_builder' => '' ), $link );
 		}
 

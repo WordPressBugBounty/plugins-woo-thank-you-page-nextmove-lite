@@ -1,9 +1,9 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'XL_Addon_Install_Checkout' ) ) {
+if ( ! class_exists( 'XLWCTY_Addon_Install_Checkout' ) ) {
 	#[AllowDynamicProperties]
-	class XL_Addon_Install_Checkout {
+	class XLWCTY_Addon_Install_Checkout {
 		public static $name = 'Checkout';
 
 		public static function render() {
@@ -35,11 +35,11 @@ if ( ! class_exists( 'XL_Addon_Install_Checkout' ) ) {
 			?>
 			<section class="xl_screenshot">
 				<div class="xli_cont">
-					<img class="xli_addon_image" src="<?php echo esc_url( $img ); ?>" alt="<?php esc_attr_e( self::$name ); ?>"/>
+					<img class="xli_addon_image" src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( self::$name ); ?>"/>
 					<a href="<?php echo esc_url( $img ); ?>" id="xli_product_image" class="xl_hover"></a>
 					<div id="xli_image_modal" class="xli_screenshot">
 						<span class="xli_close_btn">&times;</span>
-						<img src="<?php echo esc_url( $img ); ?>" class="xli_model_content" alt="<?php esc_attr_e( self::$name ); ?>"/>
+						<img src="<?php echo esc_url( $img ); ?>" class="xli_model_content" alt="<?php echo esc_attr( self::$name ); ?>"/>
 					</div>
 				</div>
 				<ul>
@@ -70,7 +70,10 @@ if ( ! class_exists( 'XL_Addon_Install_Checkout' ) ) {
 					<h1><?php esc_html_e( 'Install and Activate the Funnel Builder', 'woo-thank-you-page-nextmove-lite' ); ?></h1>
 					<p><?php esc_html_e( 'Click on the button below to install and activate the Funnel Builder.', 'woo-thank-you-page-nextmove-lite' ); ?></p>
 					<button id="xl_install_button" class="button button-primary" data-xl-slug="funnel-builder" data-xl-file="/funnel-builder.php">
-						<?php printf( __( 'Activate %s', 'woo-thank-you-page-nextmove-lite' ), 'Funnel builder' ); ?>
+						<?php
+						/* translators: %s: plugin name. */
+						printf( esc_html__( 'Activate %s', 'woo-thank-you-page-nextmove-lite' ), 'Funnel builder' );
+						?>
 					</button>
 				</div>
 			</section>

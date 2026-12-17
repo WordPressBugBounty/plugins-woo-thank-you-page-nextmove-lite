@@ -43,15 +43,15 @@ class xlwcty_Input_Cart_Category_Select {
 		?>
         <table style="width:100%;">
             <tr>
-                <td style="width:32px;"><?php _e( 'Quantity', 'woo-thank-you-page-nextmove-lite' ); ?></td>
-                <td><?php _e( 'Categories', 'woo-thank-you-page-nextmove-lite' ); ?></td>
+                <td style="width:32px;"><?php esc_html_e( 'Quantity', 'woo-thank-you-page-nextmove-lite' ); ?></td>
+                <td><?php esc_html_e( 'Categories', 'woo-thank-you-page-nextmove-lite' ); ?></td>
             </tr>
             <tr>
                 <td style="width:32px; vertical-align:top;">
-                    <input type="text" id="<?php echo esc_attr( $field['id'] ); ?>_qty" name="<?php echo xlwcty_Input_Builder::esc_name( $field['name'] ); ?>[qty]" value="<?php echo esc_attr( isset( $value['qty'] ) ? $value['qty'] : 1 ); ?>"/>
+                    <input type="text" id="<?php echo esc_attr( $field['id'] ); ?>_qty" name="<?php echo xlwcty_Input_Builder::esc_name( $field['name'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_name() is esc_attr() that only restores the <%= %> JS template tokens ?>[qty]" value="<?php echo esc_attr( isset( $value['qty'] ) ? $value['qty'] : 1 ); ?>"/>
                 </td>
                 <td>
-                    <select id="<?php echo esc_attr( $field['id'] ); ?>" name="<?php echo xlwcty_Input_Builder::esc_name( $field['name'] ); ?>[categories][]" class="chosen_select <?php echo esc_attr( $field['class'] ); ?>" multiple="multiple" data-placeholder="<?php echo esc_attr( isset( $field['placeholder'] ) ? $field['placeholder'] : __( 'Search...', 'woo-thank-you-page-nextmove-lite' ) ); ?>">
+                    <select id="<?php echo esc_attr( $field['id'] ); ?>" name="<?php echo xlwcty_Input_Builder::esc_name( $field['name'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_name() is esc_attr() that only restores the <%= %> JS template tokens ?>[categories][]" class="chosen_select <?php echo esc_attr( $field['class'] ); ?>" multiple="multiple" data-placeholder="<?php echo esc_attr( isset( $field['placeholder'] ) ? $field['placeholder'] : __( 'Search...', 'woo-thank-you-page-nextmove-lite' ) ); ?>">
 						<?php
 						foreach ( $choices as $choice => $title ) {
 							$selected = in_array( $choice, $current );

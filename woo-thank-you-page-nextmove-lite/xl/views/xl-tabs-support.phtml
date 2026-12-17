@@ -56,9 +56,13 @@
 					'utm_medium'   => 'support-tab',
 					'utm_term'     => 'contact',
 				), 'https://xlplugins.com/contact/' );
-				echo __( '<p>Do you need support? We are happy to help :)</p><p> Please go through extensive documentation', 'xlplugins' ) . ' <a target="_blank" href="' . esc_url( $doc_link ) . '">https://xlplugins.com/documentation/</a>.</p>';
-				echo __( '<p>If you are unable to find the answers, feel free to', 'xlplugins' ) . ' <a target="_blank" href="' . esc_url( $support_link ) . '">Raise the Ticket</a>.</p>';
-				echo __( '<p>For any pre-sales questions, please fill out the', 'xlplugins' ) . ' <a target="_blank" href="' . esc_url( $contact_link ) . '">Contact Form</a>.</p>';
+				echo '<p>' . esc_html__( 'Do you need support? We are happy to help :)', 'xlplugins' ) . '</p>';
+				/* translators: %s: link to the documentation */
+				echo '<p>' . sprintf( esc_html__( 'Please go through extensive documentation %s.', 'xlplugins' ), '<a target="_blank" href="' . esc_url( $doc_link ) . '">https://xlplugins.com/documentation/</a>' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped parts.
+				/* translators: %s: "Raise the Ticket" link */
+				echo '<p>' . sprintf( esc_html__( 'If you are unable to find the answers, feel free to %s.', 'xlplugins' ), '<a target="_blank" href="' . esc_url( $support_link ) . '">' . esc_html__( 'Raise the Ticket', 'xlplugins' ) . '</a>' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped parts.
+				/* translators: %s: "Contact Form" link */
+				echo '<p>' . sprintf( esc_html__( 'For any pre-sales questions, please fill out the %s.', 'xlplugins' ), '<a target="_blank" href="' . esc_url( $contact_link ) . '">' . esc_html__( 'Contact Form', 'xlplugins' ) . '</a>' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped parts.
 				?>
             </div>
 			<?php do_action( 'xl_support_after_content' ); ?>

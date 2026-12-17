@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing shared XL hooks are retained for compatibility.
 
 #[AllowDynamicProperties]
 class XLWCTY_XL_Support {
@@ -68,7 +69,8 @@ class XLWCTY_XL_Support {
 	}
 
 	public function xlwcty_xl_expected_slug() {
-		if ( isset( $_GET['page'] ) && ( $_GET['page'] === 'xlplugins' || $_GET['page'] === 'xlplugins-support' || $_GET['page'] === 'xlplugins-addons' ) ) {
+		$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin page routing, no state change.
+		if ( $page === 'xlplugins' || $page === 'xlplugins-support' || $page === 'xlplugins-addons' ) {
 			XL_dashboard::set_expected_slug( $this->slug );
 		}
 		XL_dashboard::set_expected_url( $this->expected_url );
@@ -88,9 +90,9 @@ class XLWCTY_XL_Support {
 
 		if ( ! XL_admin_notifications::has_notification( 'license_needs_attention' ) && count( $invalid_licenses ) > 0 ) {
 			/* translators: 1: plugin name(s), 2: licenses screen URL */
-			$license_invalid_text = sprintf( __( '<p>You are <strong>not receiving</strong> Latest Updates, New Features, Security Updates &amp; Bug Fixes for <strong>%1$s</strong>. <a href="%2$s">Click Here To Fix This</a>.</p>', 'woo-thank-you-page-nextmove-lite' ), implode( ',', $invalid_licenses ), add_query_arg( array(
+			$license_invalid_text = '<p>' . sprintf( __( 'You are <strong>not receiving</strong> Latest Updates, New Features, Security Updates &amp; Bug Fixes for <strong>%1$s</strong>. <a href="%2$s">Click Here To Fix This</a>.', 'woo-thank-you-page-nextmove-lite' ), implode( ',', $invalid_licenses ), add_query_arg( array(
 				'tab' => 'licenses',
-			), $this->expected_url ) );
+			), $this->expected_url ) ) . '</p>';
 
 			XL_admin_notifications::add_notification( array(
 				'license_needs_attention' => array(
@@ -123,7 +125,7 @@ class XLWCTY_XL_Support {
 	}
 
 	public function xlplugins_page() {
-		if ( ! isset( $_GET['tab'] ) ) {
+		if ( ! isset( $_GET['tab'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin page routing, no state change.
 			$licenses = apply_filters( 'xl_plugins_license_needed', array() );
 
 			if ( empty( $licenses ) ) {
@@ -136,7 +138,7 @@ class XLWCTY_XL_Support {
 	}
 
 	public function xlplugins_support_page() {
-		if ( ! isset( $_GET['tab'] ) ) {
+		if ( ! isset( $_GET['tab'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only admin page routing, no state change.
 			XL_dashboard::$selected = 'support';
 		}
 		XL_dashboard::load_page();
@@ -149,7 +151,7 @@ class XLWCTY_XL_Support {
 
 	public function modify_api_args_for_gravityxl( $args ) {
 		if ( isset( $args['edd_action'] ) && $args['edd_action'] === 'get_xl_plugins' ) {
-			$args['attrs']['tax_query'] = array(
+			$args['attrs']['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- argument sent to the remote xlplugins.com API, not a local WP_Query.
 				array(
 					'taxonomy' => 'xl_edd_tax_parent',
 					'field'    => 'slug',
@@ -229,22 +231,22 @@ class XLWCTY_XL_Support {
 
 	public function xl_checkout() {
 		include_once XLWCTY_PLUGIN_DIR . '/admin/includes/pages/xl-checkout.php';
-		XL_Addon_Install_Checkout::render();
+		XLWCTY_Addon_Install_Checkout::render();
 	}
 
 	public function xl_automation() {
 		include_once XLWCTY_PLUGIN_DIR . '/admin/includes/pages/xl-automation.php';
-		XL_Addon_Install_Automation::render();
+		XLWCTY_Addon_Install_Automation::render();
 	}
 
 	public function xl_stripe() {
 		include_once XLWCTY_PLUGIN_DIR . '/admin/includes/pages/xl-stripe.php';
-		XL_Addon_Install_Stripe::render();
+		XLWCTY_Addon_Install_Stripe::render();
 	}
 
 	public function xl_cart() {
 		include_once XLWCTY_PLUGIN_DIR . '/admin/includes/pages/xl-cart.php';
-		XL_Addon_Install_Cart::render();
+		XLWCTY_Addon_Install_Cart::render();
 	}
 
 	public function modify_uninstall_reason( $reasons ) {
@@ -440,8 +442,8 @@ class XLWCTY_XL_Support {
 				?>
                 <h3>Checkout Offer & Plugins:</h3>
                 <div class="postbox xlwcty_side_content xlwcty_xlplugins xlwcty_xlplugins_bfcm_offer">
-                    <a href="<?php echo $bfcm_offer_link; ?>" target="_blank"></a>
-                    <img src="<?php echo plugin_dir_url( XLWCTY_PLUGIN_FILE ) . 'admin/assets/img/black-friday.jpg'; ?>"/>
+                    <a href="<?php echo esc_url( $bfcm_offer_link ); ?>" target="_blank"></a>
+                    <img src="<?php echo esc_url( plugin_dir_url( XLWCTY_PLUGIN_FILE ) . 'admin/assets/img/black-friday.jpg' ); ?>"/>
                     <div class="xlwcty_plugin_head">Black Friday SPL: UPTO 30% OFF!</div>
                     <div class="xlwcty_plugin_desc">Upgrade yourself to the full-feature plan or buy the plugin bundle at a hugely discounted price! Click here.</div>
                 </div>
@@ -450,8 +452,8 @@ class XLWCTY_XL_Support {
 				?>
                 <h3>Checkout Offer & Plugins:</h3>
                 <div class="postbox xlwcty_side_content xlwcty_xlplugins xlwcty_xlplugins_christmas_offer">
-                    <a href="<?php echo $christmas_offer_link; ?>" target="_blank"></a>
-                    <img src="<?php echo plugin_dir_url( XLWCTY_PLUGIN_FILE ) . 'admin/assets/img/christmas.jpg'; ?>"/>
+                    <a href="<?php echo esc_url( $christmas_offer_link ); ?>" target="_blank"></a>
+                    <img src="<?php echo esc_url( plugin_dir_url( XLWCTY_PLUGIN_FILE ) . 'admin/assets/img/christmas.jpg' ); ?>"/>
                     <div class="xlwcty_plugin_head">Christmas SPL: UPTO 25% OFF!</div>
                     <div class="xlwcty_plugin_desc">Upgrade yourself to the full-feature plan or buy the plugin bundle at a hugely discounted price! Click here.</div>
                 </div>
@@ -469,21 +471,21 @@ class XLWCTY_XL_Support {
 				?>
                 <h3>Conversion Essentials Bundle</h3>
                 <div class="postbox xlwcty_side_content xlwcty_xlplugins xlwcty_xlplugins_bundle">
-                    <a href="<?php echo $bundle_link; ?>" target="_blank"></a>
-                    <img src="<?php echo plugin_dir_url( XLWCTY_PLUGIN_FILE ) . 'admin/assets/img/special-offers.png'; ?>">
+                    <a href="<?php echo esc_url( $bundle_link ); ?>" target="_blank"></a>
+                    <img src="<?php echo esc_url( plugin_dir_url( XLWCTY_PLUGIN_FILE ) . 'admin/assets/img/special-offers.png' ); ?>">
                     <div class="xlwcty_plugin_head">Considering NextMove? Here's a great deal for you!</div>
-                    <div class="xlwcty_plugin_desc"><?php echo $bundle_text; ?></div>
+                    <div class="xlwcty_plugin_desc"><?php echo wp_kses_post( $bundle_text ); ?></div>
                 </div>
                 <h3>Checkout Our Other Plugins</h3>
 				<?php
 			}
 			foreach ( $other_products as $product_short_name => $product_data ) {
 				?>
-                <div class="postbox xlwcty_side_content xlwcty_xlplugins xlwcty_xlplugins_<?php echo $product_short_name; ?>">
-                    <a href="<?php echo $product_data['link']; ?>" target="_blank"></a>
-                    <img src="<?php echo plugin_dir_url( XLWCTY_PLUGIN_FILE ) . 'admin/assets/img/' . $product_data['image']; ?>"/>
-                    <div class="xlwcty_plugin_head"><?php echo $product_data['head']; ?></div>
-                    <div class="xlwcty_plugin_desc"><?php echo $product_data['desc']; ?></div>
+                <div class="postbox xlwcty_side_content xlwcty_xlplugins xlwcty_xlplugins_<?php echo esc_attr( $product_short_name ); ?>">
+                    <a href="<?php echo esc_url( $product_data['link'] ); ?>" target="_blank"></a>
+                    <img src="<?php echo esc_url( plugin_dir_url( XLWCTY_PLUGIN_FILE ) . 'admin/assets/img/' . $product_data['image'] ); ?>"/>
+                    <div class="xlwcty_plugin_head"><?php echo esc_html( $product_data['head'] ); ?></div>
+                    <div class="xlwcty_plugin_desc"><?php echo esc_html( $product_data['desc'] ); ?></div>
                 </div>
 				<?php
 			}
@@ -495,10 +497,10 @@ class XLWCTY_XL_Support {
             <div class="inside">
                 <h3>Resources</h3>
                 <ul>
-                    <li><a href="<?php echo $go_pro_link; ?>" target="_blank">Get PRO</a></li>
-                    <li><a href="<?php echo $demo_link; ?>" target="_blank">Demo</a></li>
-                    <li><a href="<?php echo $support_link; ?>" target="_blank">Support</a></li>
-                    <li><a href="<?php echo $documentation_link; ?>" target="_blank">Documentation</a></li>
+                    <li><a href="<?php echo esc_url( $go_pro_link ); ?>" target="_blank">Get PRO</a></li>
+                    <li><a href="<?php echo esc_url( $demo_link ); ?>" target="_blank">Demo</a></li>
+                    <li><a href="<?php echo esc_url( $support_link ); ?>" target="_blank">Support</a></li>
+                    <li><a href="<?php echo esc_url( $documentation_link ); ?>" target="_blank">Documentation</a></li>
                 </ul>
             </div>
         </div>
@@ -632,7 +634,7 @@ class XLWCTY_XL_Support {
 	public function get_shipping_method() {
 		global $wpdb;
 		$output     = array();
-		$freeMethod = $wpdb->get_results( "select * from {$wpdb->prefix}woocommerce_shipping_zone_methods where method_id='free_shipping'", ARRAY_A );
+		$freeMethod = $wpdb->get_results( "select * from {$wpdb->prefix}woocommerce_shipping_zone_methods where method_id='free_shipping'", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- static read-only query (no user input) for the admin system-info report; no core API exposes zone methods by method_id.
 		if ( is_array( $freeMethod ) && count( $freeMethod ) > 0 ) {
 			foreach ( $freeMethod as $method ) {
 				$free_shipping = get_option( "woocommerce_free_shipping_{$method["method_order"]}_settings", array() );
@@ -648,7 +650,7 @@ class XLWCTY_XL_Support {
 
 	public function get_free_shipping_coupon() {
 		global $wpdb;
-		$free_coupon = $wpdb->get_results( "select p.id,p.post_title from {$wpdb->prefix}postmeta as m join {$wpdb->prefix}posts as p on m.post_id=p.id where m.meta_key='free_shipping' and m.meta_value='yes' and p.post_type='shop_coupon' and p.post_status='publish' order by p.post_date desc limit 10 ", ARRAY_A );
+		$free_coupon = $wpdb->get_results( "select p.id,p.post_title from {$wpdb->prefix}postmeta as m join {$wpdb->prefix}posts as p on m.post_id=p.id where m.meta_key='free_shipping' and m.meta_value='yes' and p.post_type='shop_coupon' and p.post_status='publish' order by p.post_date desc limit 10 ", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- static read-only query (no user input) for the admin system-info report.
 		if ( is_array( $free_coupon ) && count( $free_coupon ) > 0 ) {
 			foreach ( $free_coupon as $key => $value ) {
 				$date_expires                        = get_post_meta( $value['id'], 'date_expires', true );

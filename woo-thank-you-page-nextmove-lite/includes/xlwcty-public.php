@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Existing NextMove public hook retained for compatibility.
 
 /**
  * Class xlwcty
@@ -314,6 +315,7 @@ class xlwcty {
                     foreach ( $comp_css as $elem => $single_css ) {
                         // COMPREHENSIVE CSS SELECTOR SANITIZATION
                         $sanitized_elem = preg_replace( '/[^a-zA-Z0-9\-\_\s\.\#\,\:\>\+\[\]\(\)\*\~\|\=\"\'\@]/', '', (string) $elem );
+                        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS selector inside <style>: whitelisted by the preg_replace above; HTML entities would break selectors such as '>' here.
                         echo wp_strip_all_tags( $sanitized_elem ) . '{';
 
                         if ( is_array( $single_css ) && count( $single_css ) > 0 ) {
@@ -325,6 +327,7 @@ class xlwcty {
                                 $sanitized_val = safecss_filter_attr( (string) $css_val );
 
                                 // SAFE OUTPUT WITH PROPER ESCAPING
+                                // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS declaration inside <style>: property whitelisted above, value passed through safecss_filter_attr().
                                 echo wp_strip_all_tags( $sanitized_prop ) . ':' . $sanitized_val . ';';
                             }
                         }
@@ -336,6 +339,7 @@ class xlwcty {
             echo '</style>';
             $output = ob_get_clean();
         }
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- <style> block assembled above from sanitized selectors and safecss_filter_attr() values.
         echo $output;
     }
 
@@ -428,12 +432,12 @@ class xlwcty {
         $this->social_setting['fb']['appId'] = $fb_app_id;
         $google_map_api                      = XLWCTY_Core()->data->get_option( 'google_map_api' );
 
-        wp_enqueue_script( 'xlwcty-component-script', $plugin_url . '/assets/js/xlwcty-public' . $script_min . '.js', array( 'jquery' ), false, true );
-        wp_enqueue_style( 'xlwcty-components-css', $plugin_url . '/assets/css/xlwcty-public' . $script_min . '.css', false );
+        wp_enqueue_script( 'xlwcty-component-script', $plugin_url . '/assets/js/xlwcty-public' . $script_min . '.js', array( 'jquery' ), XLWCTY_VERSION, true );
+        wp_enqueue_style( 'xlwcty-components-css', $plugin_url . '/assets/css/xlwcty-public' . $script_min . '.css', array(), XLWCTY_VERSION );
         if ( is_rtl() ) {
-            wp_enqueue_style( 'xlwcty-components-css-rtl', $plugin_url . '/assets/css/xlwcty-public-rtl.css', false );
+            wp_enqueue_style( 'xlwcty-components-css-rtl', $plugin_url . '/assets/css/xlwcty-public-rtl.css', array(), XLWCTY_VERSION );
         }
-        wp_enqueue_style( 'xlwcty-faicon', $plugin_url . '/assets/fonts/fa.css', false );
+        wp_enqueue_style( 'xlwcty-faicon', $plugin_url . '/assets/fonts/fa.css', array(), XLWCTY_VERSION );
         $localize = array(
             'ajax_url'       => admin_url( 'admin-ajax.php' ),
             'plugin_url'     => $plugin_url,
@@ -688,7 +692,7 @@ class xlwcty {
         }
 
         // Skip validation if this is Elementor's own preview mode
-        if ( isset( $_REQUEST['elementor-preview'] ) ) {
+        if ( isset( $_REQUEST['elementor-preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only presence check for Elementor's preview mode.
             return;
         }
 
@@ -704,7 +708,7 @@ class xlwcty {
         }
 
         if ( is_singular( XLWCTY_Common::get_thank_you_page_post_type_slug() ) && $this->is_preview === false && ( is_null( filter_input( INPUT_GET, 'order_id' ) ) || is_null( filter_input( INPUT_GET, 'key' ) ) ) ) {
-            wp_redirect( home_url() );
+            wp_safe_redirect( home_url() );
             exit;
         }
     }
@@ -715,7 +719,7 @@ class xlwcty {
         }
         // Only skip if this is Elementor's own preview mode (not our preview mode)
         // Elementor uses 'elementor-preview' parameter, we use 'mode=preview'
-        if ( isset( $_REQUEST['elementor-preview'] ) && ! isset( $_REQUEST['mode'] ) ) {
+        if ( isset( $_REQUEST['elementor-preview'] ) && ! isset( $_REQUEST['mode'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only presence check for Elementor's preview mode.
             return;
         }
 
@@ -757,7 +761,7 @@ class xlwcty {
                 $slug_pattern   = implode( '|', array_map( 'preg_quote', $thankyou_slugs ) );
                 if ( preg_match( '#/(' . $slug_pattern . ')/#', $request_uri ) ) {
                     // Try to find the post by name from URL
-                    $url_parts = explode( '/', trim( parse_url( $request_uri, PHP_URL_PATH ), '/' ) );
+                    $url_parts = explode( '/', trim( wp_parse_url( $request_uri, PHP_URL_PATH ), '/' ) );
                     // Remove language prefix and thank you slugs
                     $language_codes = $this->get_wpml_language_codes();
                     $exclude_parts  = array_merge( $language_codes, $thankyou_slugs );
@@ -805,7 +809,7 @@ class xlwcty {
             $thankyou_slugs = $this->get_thankyou_page_slugs();
             $slug_pattern   = implode( '|', array_map( 'preg_quote', $thankyou_slugs ) );
             if ( $request_uri && preg_match( '#/(' . $slug_pattern . ')/#', $request_uri ) ) {
-                $url_parts      = explode( '/', trim( parse_url( $request_uri, PHP_URL_PATH ), '/' ) );
+                $url_parts      = explode( '/', trim( wp_parse_url( $request_uri, PHP_URL_PATH ), '/' ) );
                 $language_codes = $this->get_wpml_language_codes();
                 $exclude_parts  = array_merge( $language_codes, $thankyou_slugs );
                 $url_parts      = array_filter( $url_parts, function ( $part ) use ( $exclude_parts ) {
@@ -833,7 +837,7 @@ class xlwcty {
         $request_uri        = $this->get_sanitized_request_uri();
         $uri_has_all_params = false;
         if ( $request_uri ) {
-            $url_parts = parse_url( $request_uri );
+            $url_parts = wp_parse_url( $request_uri );
             if ( isset( $url_parts['query'] ) ) {
                 parse_str( $url_parts['query'], $uri_params );
                 $uri_has_all_params = ( isset( $uri_params['order_id'] ) && ! empty( $uri_params['order_id'] ) && isset( $uri_params['key'] ) && ! empty( $uri_params['key'] ) && isset( $uri_params['mode'] ) && $uri_params['mode'] === 'preview' );
@@ -843,8 +847,8 @@ class xlwcty {
         // Get parameters from both filter_input and $_GET as fallback
         // filter_input can return null in some cases, so we check $_GET as backup
         $order_id_param = filter_input( INPUT_GET, 'order_id' );
-        if ( $order_id_param === null && isset( $_GET['order_id'] ) ) {
-            $order_id_param = sanitize_text_field( $_GET['order_id'] );
+        if ( $order_id_param === null && isset( $_GET['order_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only preview parameter, see below.
+            $order_id_param = sanitize_text_field( wp_unslash( $_GET['order_id'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: order_id/key/mode select which order a preview shows; access is checked against the order key.
         }
         // Also check URI params if $_GET is empty (Elementor/WPML might strip $_GET)
         if ( empty( $order_id_param ) && isset( $uri_params['order_id'] ) ) {
@@ -852,16 +856,16 @@ class xlwcty {
         }
 
         $mode_param = filter_input( INPUT_GET, 'mode' );
-        if ( $mode_param === null && isset( $_GET['mode'] ) ) {
-            $mode_param = sanitize_text_field( $_GET['mode'] );
+        if ( $mode_param === null && isset( $_GET['mode'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only preview parameter, see below.
+            $mode_param = sanitize_text_field( wp_unslash( $_GET['mode'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: order_id/key/mode select which order a preview shows; access is checked against the order key.
         }
         if ( empty( $mode_param ) && isset( $uri_params['mode'] ) ) {
             $mode_param = sanitize_text_field( $uri_params['mode'] );
         }
 
         $key_param = filter_input( INPUT_GET, 'key' );
-        if ( $key_param === null && isset( $_GET['key'] ) ) {
-            $key_param = sanitize_text_field( $_GET['key'] );
+        if ( $key_param === null && isset( $_GET['key'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only preview parameter, see below.
+            $key_param = sanitize_text_field( wp_unslash( $_GET['key'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only: order_id/key/mode select which order a preview shows; access is checked against the order key.
         }
         if ( empty( $key_param ) && isset( $uri_params['key'] ) ) {
             $key_param = sanitize_text_field( $uri_params['key'] );
@@ -893,14 +897,14 @@ class xlwcty {
 
                     // Use current request URL as base to preserve Elementor-modified URLs
                     // This ensures we work correctly even when Elementor filters permalinks
-                    $current_url = ( is_ssl() ? 'https://' : 'http://' ) . sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) . $this->get_sanitized_request_uri();
-                    $url_parts   = parse_url( $current_url );
+                    $current_url = ( is_ssl() ? 'https://' : 'http://' ) . ( isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '' ) . $this->get_sanitized_request_uri();
+                    $url_parts   = wp_parse_url( $current_url );
 
                     // Build base URL from current request
                     if ( ! $url_parts ) {
                         // Fallback: get permalink with proper language
                         $permalink = $this->get_order_language_permalink( $existing_order, $post );
-                        $url_parts = parse_url( $permalink );
+                        $url_parts = wp_parse_url( $permalink );
                     }
 
                     // Build base URL without query parameters
@@ -946,14 +950,14 @@ class xlwcty {
                     $link = apply_filters( 'xlwcty_redirect_preview_link', $link );
 
                     // Prevent redirect loops: check if redirect URL is same as current URL
-                    $current_url_full        = ( is_ssl() ? 'https://' : 'http://' ) . sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) . $this->get_sanitized_request_uri();
+                    $current_url_full        = ( is_ssl() ? 'https://' : 'http://' ) . ( isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '' ) . $this->get_sanitized_request_uri();
                     $current_url_normalized  = remove_query_arg( array( 'order_id', 'key', 'mode', 'lang' ), $current_url_full );
                     $redirect_url_normalized = remove_query_arg( array( 'order_id', 'key', 'mode', 'lang' ), $link );
 
                     // If base URLs match and we're just adding/updating query params, check if params already exist
                     if ( $current_url_normalized === $redirect_url_normalized ) {
                         // Parse current URL to check existing params (check REQUEST_URI directly, not $_GET)
-                        $current_url_parts = parse_url( $current_url_full );
+                        $current_url_parts = wp_parse_url( $current_url_full );
                         if ( isset( $current_url_parts['query'] ) ) {
                             parse_str( $current_url_parts['query'], $current_params );
                             // If all required params already exist, don't redirect (prevent loop)
@@ -985,7 +989,7 @@ class xlwcty {
                 );
                 $get_orders     = wc_get_orders( $args );
                 if ( is_array( $get_orders ) && count( $get_orders ) === 0 ) {
-                    wp_die( __( 'We are unable to show preview for this thank you page.', 'woo-thank-you-page-nextmove-lite' ) );
+                    wp_die( esc_html__( 'We are unable to show preview for this thank you page.', 'woo-thank-you-page-nextmove-lite' ) );
                 } else {
                     $current_order = current( $get_orders );
                     $order_id      = XLWCTY_Compatibility::get_order_id( $current_order );
@@ -993,13 +997,13 @@ class xlwcty {
 
                     // Use current request URL as base to preserve Elementor-modified URLs
                     // This ensures we work correctly even when Elementor filters permalinks
-                    $current_url = ( is_ssl() ? 'https://' : 'http://' ) . sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) . $this->get_sanitized_request_uri();
-                    $url_parts   = parse_url( $current_url );
+                    $current_url = ( is_ssl() ? 'https://' : 'http://' ) . ( isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '' ) . $this->get_sanitized_request_uri();
+                    $url_parts   = wp_parse_url( $current_url );
 
                     // If current URL parsing fails, fallback to get_permalink with WPML handling
                     if ( ! $url_parts ) {
                         $permalink = $this->get_order_language_permalink( $current_order, $post );
-                        $url_parts = parse_url( $permalink );
+                        $url_parts = wp_parse_url( $permalink );
                     }
 
                     // Build base URL without query parameters
@@ -1061,7 +1065,7 @@ class xlwcty {
                 $permalink = $this->get_order_language_permalink( $get_chosen_order, $post );
 
                 // Parse URL to preserve any existing query parameters (like lang)
-                $url_parts = parse_url( $permalink );
+                $url_parts = wp_parse_url( $permalink );
                 if ( ! $url_parts ) {
                     // Fallback if parse_url fails
                     $base_url = $permalink;
@@ -1111,14 +1115,14 @@ class xlwcty {
                 $link = apply_filters( 'xlwcty_redirect_preview_link', $link );
 
                 // Prevent redirect loops: check if redirect URL is same as current URL
-                $current_url_full        = ( is_ssl() ? 'https://' : 'http://' ) . sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) . $this->get_sanitized_request_uri();
+                $current_url_full        = ( is_ssl() ? 'https://' : 'http://' ) . ( isset( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '' ) . $this->get_sanitized_request_uri();
                 $current_url_normalized  = remove_query_arg( array( 'order_id', 'key', 'mode', 'lang' ), $current_url_full );
                 $redirect_url_normalized = remove_query_arg( array( 'order_id', 'key', 'mode', 'lang' ), $link );
 
                 // If base URLs match and we're just adding/updating query params, check if params already exist
                 if ( $current_url_normalized === $redirect_url_normalized ) {
                     // Parse current URL to check existing params (check REQUEST_URI directly, not $_GET)
-                    $current_url_parts = parse_url( $current_url_full );
+                    $current_url_parts = wp_parse_url( $current_url_full );
                     if ( isset( $current_url_parts['query'] ) ) {
                         parse_str( $current_url_parts['query'], $current_params );
                         // If all required params already exist, don't redirect (prevent loop)
@@ -1240,7 +1244,7 @@ class xlwcty {
         if ( $check_for_empty_key ) {
             /** empty key than redirect to home page **/
             if ( empty( filter_input( INPUT_GET, 'key' ) ) ) {
-                wp_redirect( home_url() );
+                wp_safe_redirect( home_url() );
                 exit;
             }
         }
@@ -1350,6 +1354,7 @@ class xlwcty {
                 <?php
             }
         }
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buffered rows above are each escaped with esc_html().
         echo "<div class='xlwcty_header_passed' style='display: none;'>" . ob_get_clean() . '</div>';
     }
 
@@ -1371,7 +1376,7 @@ class xlwcty {
         $script = 'var xlwcty_info = ' . wp_json_encode( $l10n, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP ) . ';';
         ?>
         <script type="text/javascript">
-            <?php echo $script; ?>
+            <?php echo $script; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_json_encode() with JSON_HEX_TAG|APOS|QUOT|AMP is safe inside <script>. ?>
         </script>
         <?php
     }
@@ -1433,7 +1438,7 @@ class xlwcty {
         }
 
         // Skip Elementor's own preview mode (unless it's our preview mode).
-        if ( isset( $_REQUEST['elementor-preview'] ) && ! isset( $_REQUEST['mode'] ) ) {
+        if ( isset( $_REQUEST['elementor-preview'] ) && ! isset( $_REQUEST['mode'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only presence check for Elementor's preview mode.
             return $content;
         }
 
@@ -1574,9 +1579,9 @@ class xlwcty {
         return null;
     }
 
-    function maybe_define_constant( $name, $value ) {
-        if ( ! defined( $name ) ) {
-            define( $name, $value );
+    function maybe_define_constant( $xlwcty_name, $value ) {
+        if ( ! defined( $xlwcty_name ) ) {
+            define( $xlwcty_name, $value ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound -- Callers supply WordPress cache constant names.
         }
     }
 
@@ -1662,7 +1667,7 @@ class xlwcty {
         }
 
         // Extract page slug from URL
-        $url_parts      = explode( '/', trim( parse_url( $request_uri, PHP_URL_PATH ), '/' ) );
+        $url_parts      = explode( '/', trim( wp_parse_url( $request_uri, PHP_URL_PATH ), '/' ) );
         $language_codes = $this->get_wpml_language_codes();
         $exclude_parts  = array_merge( $language_codes, $thankyou_slugs );
         $url_parts      = array_filter( $url_parts, function ( $part ) use ( $exclude_parts ) {
@@ -1710,7 +1715,7 @@ class xlwcty {
         }
 
         // Extract page slug from URL
-        $url_parts      = explode( '/', trim( parse_url( $request_uri, PHP_URL_PATH ), '/' ) );
+        $url_parts      = explode( '/', trim( wp_parse_url( $request_uri, PHP_URL_PATH ), '/' ) );
         $language_codes = $this->get_wpml_language_codes();
         $exclude_parts  = array_merge( $language_codes, $thankyou_slugs );
         $url_parts      = array_filter( $url_parts, function ( $part ) use ( $exclude_parts ) {

@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Variables are scoped to this included render template.
 
 /**
  * Related Subscriptions section beneath order details table
@@ -29,7 +30,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<?php foreach ( $subscriptions as $subscription_id => $subscription ) : ?>
             <tr class="order">
                 <td data-title="<?php esc_attr_e( 'Subscription', 'woo-thank-you-page-nextmove-lite' ); ?>" class="subscription-id order-number xlwcty_left">
-                    <a href="<?php echo esc_url( $subscription->get_view_order_url() ); ?>"><strong><?php printf( esc_html_x( '#%s', 'hash before order number', 'woo-thank-you-page-nextmove-lite' ), esc_html( $subscription->get_order_number() ) ); ?></strong></a>
+                    <a href="<?php echo esc_url( $subscription->get_view_order_url() ); ?>"><strong><?php
+					/* translators: %s: subscription number. */
+					printf( esc_html_x( '#%s', 'hash before order number', 'woo-thank-you-page-nextmove-lite' ), esc_html( $subscription->get_order_number() ) );
+					?></strong></a>
                     <small>(
 						<?php
 						if ( function_exists( 'wcs_get_subscription_status_name' ) ) {

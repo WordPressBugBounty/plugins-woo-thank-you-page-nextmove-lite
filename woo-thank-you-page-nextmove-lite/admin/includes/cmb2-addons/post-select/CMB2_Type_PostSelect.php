@@ -12,6 +12,7 @@ defined( 'ABSPATH' ) || exit;
  * @license   GPL-2.0+
  * @link      http://webdevstudios.com
  */
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- CMB2 field-type naming contract.
 class CMB2_Type_XLWCTY_PostSelect extends CMB2_Type_Multi_Base {
 
 	public function render() {

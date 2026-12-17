@@ -31,7 +31,7 @@ class xlwcty_Input_Html_Rule_Is_First_Order {
 
 	public function render( $field, $value = null ) {
 
-		_e( 'This Page will show on very first order for the customer.', 'woo-thank-you-page-nextmove-lite' );
+		esc_html_e( 'This Page will show on very first order for the customer.', 'woo-thank-you-page-nextmove-lite' );
 	}
 
 }

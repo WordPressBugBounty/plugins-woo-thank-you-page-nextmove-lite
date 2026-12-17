@@ -1,8 +1,9 @@
 <?php
 
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Variables are scoped to this included render template.
 
-echo '<br><div class="xlwcty_title">' . __( 'Downloads', 'woocommerce' ) . '</div>';
+echo '<br><div class="xlwcty_title">' . esc_html__( 'Downloads', 'woo-thank-you-page-nextmove-lite' ) . '</div>';
 
 ?>
 
@@ -25,19 +26,19 @@ echo '<br><div class="xlwcty_title">' . __( 'Downloads', 'woocommerce' ) . '</di
 					} else {
 						switch ( $column_id ) {
 							case 'download-product':
-								echo esc_html__( $download['download_name'] );
+								echo esc_html( $download['download_name'] );
 								break;
 							case 'download-file':
-								echo '<a href="' . esc_url( $download['download_url'] ) . '" class="button">' . __( 'Download', 'woocommerce' ) . '</a>';
+								echo '<a href="' . esc_url( $download['download_url'] ) . '" class="button">' . esc_html__( 'Download', 'woo-thank-you-page-nextmove-lite' ) . '</a>';
 								break;
 							case 'download-remaining':
-								echo is_numeric( $download['downloads_remaining'] ) ? esc_html( $download['downloads_remaining'] ) : esc_html__( '&infin;', 'woocommerce' );
+								echo is_numeric( $download['downloads_remaining'] ) ? esc_html( $download['downloads_remaining'] ) : esc_html__( '&infin;', 'woo-thank-you-page-nextmove-lite' );
 								break;
 							case 'download-expires':
 								if ( ! empty( $download['access_expires'] ) ) {
-									echo '<time datetime="' . esc_attr( date( 'Y-m-d', strtotime( $download['access_expires'] ) ) ) . '" title="' . esc_attr( strtotime( $download['access_expires'] ) ) . '">' . esc_html( date_i18n( get_option( 'date_format' ), strtotime( $download['access_expires'] ) ) ) . '</time>';
+									echo '<time datetime="' . esc_attr( gmdate( 'Y-m-d', strtotime( $download['access_expires'] ) ) ) . '" title="' . esc_attr( strtotime( $download['access_expires'] ) ) . '">' . esc_html( date_i18n( get_option( 'date_format' ), strtotime( $download['access_expires'] ) ) ) . '</time>';
 								} else {
-									esc_html_e( 'Never', 'woocommerce' );
+									esc_html_e( 'Never', 'woo-thank-you-page-nextmove-lite' );
 								}
 								break;
 						}

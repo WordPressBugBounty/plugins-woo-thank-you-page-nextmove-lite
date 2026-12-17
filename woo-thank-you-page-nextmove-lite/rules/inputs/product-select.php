@@ -40,7 +40,7 @@ class xlwcty_Input_Product_Select {
 
 		?>
 
-        <select id="<?php echo esc_attr( $field['id'] ); ?>" name="<?php echo xlwcty_Input_Builder::esc_name( $field['name'] ); ?>[]" class="ajax_chosen_select_products" multiple="multiple" data-placeholder="<?php _e( 'Search for a product&hellip;', 'woocommerce' ); ?>">
+        <select id="<?php echo esc_attr( $field['id'] ); ?>" name="<?php echo xlwcty_Input_Builder::esc_name( $field['name'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_name() is esc_attr() that only restores the <%= %> JS template tokens ?>[]" class="ajax_chosen_select_products" multiple="multiple" data-placeholder="<?php esc_attr_e( 'Search for a product&hellip;', 'woo-thank-you-page-nextmove-lite' ); ?>">
 			<?php
 			$current     = $value ? $value : array();
 			$product_ids = ! empty( $current ) ? array_map( 'absint', $current ) : null;

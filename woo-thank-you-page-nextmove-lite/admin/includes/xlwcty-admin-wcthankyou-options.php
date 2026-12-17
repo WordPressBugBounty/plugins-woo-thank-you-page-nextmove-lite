@@ -235,7 +235,7 @@ class XLWCTY_Admin_Post_Options {
 
     public static function xlwcty_button_html() {
         $new_array       = array();
-        $builder_post_id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+        $builder_post_id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
         if ( ! $builder_post_id ) {
             return '';
         }
@@ -315,7 +315,7 @@ class XLWCTY_Admin_Post_Options {
                         $unique_id               = '';
                         $component_selected      = '';
                         $component_selected_html = '';
-                        echo isset( $component['head'] ) ? '<div class="xlwcty_field_head">' . $component['head'] . '</div><div class="xlwcty_field_wrap">' : '';
+                        echo isset( $component['head'] ) ? '<div class="xlwcty_field_head">' . esc_html( $component['head'] ) . '</div><div class="xlwcty_field_wrap">' : '';
                         if ( isset( $component['title'] ) && $component['title'] != '' ) {
                             if ( $multiple ) {
                                 $unique_id = '_' . $k;
@@ -337,14 +337,14 @@ class XLWCTY_Admin_Post_Options {
                                 $component_selected .= ' xlwcty_lock';
                             }
 
-                            echo '<div class="xlwcty_field_btn' . $component_selected . ' ' . $is_mulpliple_gr_one . '" data-slug="' . $data_comp . $unique_id . '" data-component="' . $data_comp . '" >';
+                            echo '<div class="xlwcty_field_btn' . esc_attr( $component_selected ) . ' ' . esc_attr( $is_mulpliple_gr_one ) . '" data-slug="' . esc_attr( $data_comp . $unique_id ) . '" data-component="' . esc_attr( $data_comp ) . '" >';
                             if ( isset( $component['icon'] ) ) {
-                                echo '<div class="xlwcty_field_icon"><i class="' . $component['icon'] . '"></i></div>';
+                                echo '<div class="xlwcty_field_icon"><i class="' . esc_attr( $component['icon'] ) . '"></i></div>';
                             } else {
                                 echo '<div class="xlwcty_field_icon"><i class="xlwcty-fa xlwcty-fa-cog"></i></div>';
                             }
                             echo '<p>' . esc_html( $component['title'] ) . '</p>';
-                            echo $component_selected_html;
+                            echo wp_kses_post( $component_selected_html );
                             if ( isset( $component['disabled'] ) ) {
                                 echo '<div class="xlwcty_lockicon"><i class="xlwcty-fa xlwcty-fa-lock"></i></div>';
                             }
@@ -364,9 +364,9 @@ class XLWCTY_Admin_Post_Options {
                                             <?php
                                             foreach ( $is_multiple_arr_count as $key => $val ) {
                                                 ?>
-                                                <li class='xlwcty_add_more_componets' data-component="<?php echo $key; ?>" data-available-slug='<?php echo wp_json_encode( $val['slug'] ); ?>'
-                                                    data-count="<?php echo 1; ?>" data-max="<?php echo $val['count'] + 1; ?>"><?php echo esc_html( $val['title'] ); ?>
-                                                    (<strong><?php echo $val['count']; ?></strong>)
+                                                <li class='xlwcty_add_more_componets' data-component="<?php echo esc_attr( $key ); ?>" data-available-slug='<?php echo wp_json_encode( $val['slug'] ); ?>'
+                                                    data-count="<?php echo 1; ?>" data-max="<?php echo esc_attr( $val['count'] + 1 ); ?>"><?php echo esc_html( $val['title'] ); ?>
+                                                    (<strong><?php echo esc_html( $val['count'] ); ?></strong>)
                                                 </li>
                                                 <?php
                                             }
@@ -389,12 +389,12 @@ class XLWCTY_Admin_Post_Options {
 
     public static function xlwcty_builder_html() {
         global $template_previews;
-        global $template_previews_template;
-        $builder_post_id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+        global $xlwcty_template_previews_template;
+        $builder_post_id = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
         if ( ! $builder_post_id ) {
             return '';
         }
-        $template_previews_template = get_post_meta( $builder_post_id, '_xlwcty_builder_template', true );
+        $xlwcty_template_previews_template = get_post_meta( $builder_post_id, '_xlwcty_builder_template', true );
         $layouts                    = XLWCTY_Common::get_builder_layouts();
         ob_start();
         ?>
@@ -406,12 +406,10 @@ class XLWCTY_Admin_Post_Options {
                     $slug  = $layout['slug'];
                     $title = $layout['name'];
 
-                    $class      = "{{builder_template=='" . $slug . "'?'layout_selected':''}}";
-                    $clickevent = sprintf( "xlwcty_change_template('" . $slug . "', %s)", '$event' );
                     ?>
-                    <li class="<?php echo $class; ?>" data-temp="<?php echo $slug; ?>" ng-click="<?php echo $clickevent; ?>">
-                        <img src="<?php echo $layout['preview']; ?>"/>
-                        <p><?php echo $title; ?></p>
+                    <li class="{{builder_template=='<?php echo esc_js( $slug ); ?>'?'layout_selected':''}}" data-temp="<?php echo esc_attr( $slug ); ?>" ng-click="xlwcty_change_template('<?php echo esc_js( $slug ); ?>', $event)">
+                        <img src="<?php echo esc_url( $layout['preview'] ); ?>"/>
+                        <p><?php echo esc_html( $title ); ?></p>
                         <div class="xlwcty_checked">
                             <div class="dashicons xl-dashicons-yes">&nbsp;</div>
                         </div>

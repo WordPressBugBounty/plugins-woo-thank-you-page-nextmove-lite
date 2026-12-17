@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML hook names are external compatibility APIs.
 
 /**
  * Class XLWCTY_Common
@@ -262,7 +263,7 @@ class XLWCTY_Common {
 			if ( ! empty( $operators ) ) {
 				xlwcty_Input_Builder::create_input_field( $operator_args, $options['operator'] );
 			} else {
-				echo '<input type="hidden" name="' . xlwcty_Input_Builder::esc_name( $operator_args['name'] ) . '" value="==" />';
+				echo '<input type="hidden" name="' . xlwcty_Input_Builder::esc_name( $operator_args['name'] ) . '" value="==" />'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_name() is esc_attr() that restores <%= %> for the JS rule template.
 			}
 			echo '</td>';
 			// create values field
@@ -306,7 +307,7 @@ class XLWCTY_Common {
 	}
 
 	public static function get_coupons( $is_ajax = false ) {
-		if ( ! is_admin() || ! isset( $_GET['page'] ) || $_GET['page'] != 'xlwcty_builder' ) {
+		if ( ! is_admin() || ! isset( $_GET['page'] ) || $_GET['page'] != 'xlwcty_builder' ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- read-only screen check, compared to a literal.
 			return;
 		}
 		$args               = array(
@@ -314,7 +315,7 @@ class XLWCTY_Common {
 			'showposts' => 3,
 			'paged'     => 1,
 		);
-		$args['meta_query'] = array(
+		$args['meta_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- 3 coupons, builder screen only.
 			array(
 				'key'     => 'is_xlwcty_coupon',
 				'compare' => 'NOT EXISTS',
@@ -495,7 +496,7 @@ class XLWCTY_Common {
 		if ( ! empty( $operators ) ) {
 			xlwcty_Input_Builder::create_input_field( $operator_args, $options['operator'] );
 		} else {
-			echo '<input type="hidden" name="' . xlwcty_Input_Builder::esc_name( $operator_args['name'] ) . '" value="==" />';
+			echo '<input type="hidden" name="' . xlwcty_Input_Builder::esc_name( $operator_args['name'] ) . '" value="==" />'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_name() is esc_attr() that restores <%= %> for the JS rule template.
 		}
 		echo '</td>';
 		// create values field
@@ -776,8 +777,9 @@ class XLWCTY_Common {
 			XL_Transient::get_instance()->delete_transient( $key, 'nextmove' );
 		}
 
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- save_post: core verified the update-post_{$post_id} nonce in edit_post(); capability checked above.
 		if ( isset( $_POST['xlwcty_settings_location'] ) ) {
-			$location = explode( ':', $_POST['xlwcty_settings_location'] );
+			$location = explode( ':', sanitize_text_field( wp_unslash( $_POST['xlwcty_settings_location'] ) ) );
 			$settings = array(
 				'location' => $location[0],
 				'hook'     => $location[1],
@@ -793,7 +795,7 @@ class XLWCTY_Common {
 			update_post_meta( $post_id, '_xlwcty_settings', $settings );
 		}
 		if ( isset( $_POST['xlwcty_rule'] ) ) {
-			$rules = $_POST['xlwcty_rule'];
+			$rules = wp_unslash( $_POST['xlwcty_rule'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized recursively just below.
 			if ( is_array( $rules ) ) {
 				// Recursively sanitize nested array structure.
 				$rules = self::sanitize_rules_array( $rules );
@@ -801,8 +803,9 @@ class XLWCTY_Common {
 			} else {
 				$rules = sanitize_text_field( $rules );
 			}
-			update_post_meta( $post_id, 'xlwcty_rule', $rules );
+			update_post_meta( $post_id, 'xlwcty_rule', wp_slash( $rules ) ); // update_post_meta() unslashes; re-slash so stored values are unchanged.
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 	}
 
 	public static function get_post_table_data( $trigger = 'all' ) {
@@ -811,7 +814,7 @@ class XLWCTY_Common {
 				'post_type'      => self::get_thank_you_page_post_type_slug(),
 				'post_status'    => array( 'publish', XLWCTY_SHORT_SLUG . 'disabled' ),
 				'posts_per_page' => 20,
-				'paged'          => isset( $_GET['paged'] ) ? $_GET['paged'] : 1,
+				'paged'          => isset( $_GET['paged'] ) ? absint( wp_unslash( $_GET['paged'] ) ) : 1, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only pagination.
 			);
 		} else {
 			$meta_q      = array();
@@ -823,7 +826,7 @@ class XLWCTY_Common {
 				'post_type'      => self::get_thank_you_page_post_type_slug(),
 				'post_status'    => array( 'publish', XLWCTY_SHORT_SLUG . 'disabled' ),
 				'posts_per_page' => 20,
-				'paged'          => isset( $_GET['paged'] ) ? $_GET['paged'] : 1,
+				'paged'          => isset( $_GET['paged'] ) ? absint( wp_unslash( $_GET['paged'] ) ) : 1, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only pagination.
 			);
 
 			if ( $post_status != '' ) {
@@ -832,7 +835,7 @@ class XLWCTY_Common {
 				$args['post_status'] = 'publish';
 			}
 			if ( is_array( $meta_q ) && count( $meta_q ) > 0 ) {
-				$args['meta_query'] = $meta_q;
+				$args['meta_query'] = $meta_q; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- admin listing filter, 20 per page.
 			}
 		}
 
@@ -1219,13 +1222,13 @@ class XLWCTY_Common {
 		}
 
 		$screen       = get_current_screen();
-		$wc_screen_id = sanitize_title( __( 'WooCommerce', 'woocommerce' ) );
+		$wc_screen_id = sanitize_title( __( 'WooCommerce', 'woo-thank-you-page-nextmove-lite' ) );
 
 		if ( $cur_screen == 'all' ) {
 			if ( is_object( $screen ) && ( $screen->base == 'post' && $screen->post_type == XLWCTY_Common::get_thank_you_page_post_type_slug() ) ) {
 				return true;
 			}
-			if ( is_object( $screen ) && ( $screen->base == $wc_screen_id . '_page_wc-settings' && isset( $_GET['tab'] ) && $_GET['tab'] == self::get_wc_settings_tab_slug() ) ) {
+			if ( is_object( $screen ) && ( $screen->base == $wc_screen_id . '_page_wc-settings' && isset( $_GET['tab'] ) && sanitize_text_field( wp_unslash( $_GET['tab'] ) ) == self::get_wc_settings_tab_slug() ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen check.
 				return true;
 			}
 			if ( filter_input( INPUT_GET, 'page' ) == 'xlwcty_builder' && filter_input( INPUT_GET, 'id' ) !== '' ) {
@@ -1243,7 +1246,7 @@ class XLWCTY_Common {
 				return true;
 			}
 		} elseif ( $cur_screen == 'listing' ) {
-			if ( is_object( $screen ) && ( $screen->base == $wc_screen_id . '_page_wc-settings' && isset( $_GET['tab'] ) && $_GET['tab'] == self::get_wc_settings_tab_slug() ) ) {
+			if ( is_object( $screen ) && ( $screen->base == $wc_screen_id . '_page_wc-settings' && isset( $_GET['tab'] ) && sanitize_text_field( wp_unslash( $_GET['tab'] ) ) == self::get_wc_settings_tab_slug() ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen check.
 				return true;
 			}
 		} elseif ( $cur_screen == 'builder' ) {
@@ -1281,6 +1284,7 @@ class XLWCTY_Common {
 			if ( false !== $transient_data ) {
 				$parseObj = $transient_data;
 			} else {
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $meta_query is built with $wpdb->prepare() above (filterable for extensions); result is cached in XL cache + transient.
 				$product_meta                    = $wpdb->get_results( $meta_query, ARRAY_A );
 				$product_meta                    = self::get_parsed_query_results_meta( $product_meta );
 				$get_product_xlwcty_meta_default = self::parse_default_args_by_trigger( $product_meta );
@@ -1363,6 +1367,26 @@ class XLWCTY_Common {
 		$content = apply_filters( 'xlwcty_parse_shortcode', $content );
 
 		return $content;
+	}
+
+	/**
+	 * Parse merge tags in a link field. Same as maype_parse_merge_tags(), except that
+	 * customer-supplied values are left unescaped: the caller passes the result through
+	 * esc_url(), and HTML-escaping first would corrupt characters such as ' and &.
+	 *
+	 * @param string $content Link field value.
+	 *
+	 * @return string|void
+	 */
+	public static function maype_parse_merge_tags_in_url( $content = '' ) {
+		$previous = XLWCTY_Dynamic_Merge_Tags::$escape_customer_data;
+
+		XLWCTY_Dynamic_Merge_Tags::$escape_customer_data = false;
+		try {
+			return self::maype_parse_merge_tags( $content );
+		} finally {
+			XLWCTY_Dynamic_Merge_Tags::$escape_customer_data = $previous;
+		}
 	}
 
 	public static function check_license_state() {
@@ -1801,7 +1825,7 @@ class XLWCTY_Common {
 			'post_type'   => XLWCTY_Common::get_thank_you_page_post_type_slug(),
 			'post_status' => 'publish',
 			'nopaging'    => true,
-			'meta_key'    => '_xlwcty_menu_order',
+			'meta_key'    => '_xlwcty_menu_order', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- ordering of a handful of thank-you pages.
 			'orderby'     => 'meta_value_num',
 			'order'       => 'ASC',
 			'fields'      => 'ids',
@@ -1999,7 +2023,7 @@ class XLWCTY_Common {
                 <ul class="xlwcty_quick_view xlwcty-quick-view-ajaxwrap">
                     <script type="text/html" id="tmpl-xlwcty-quick-view-template">{{{data.html}}}</script>
                 </ul>
-                <div class="xlwcty_status_support_text"><img style="margin-left: 40%" src="<?php echo plugin_dir_url( XLWCTY_PLUGIN_FILE ) . '/admin/assets/img/spinner.gif'; ?>"></div>
+                <div class="xlwcty_status_support_text"><img style="margin-left: 40%" src="<?php echo esc_url( plugin_dir_url( XLWCTY_PLUGIN_FILE ) . '/admin/assets/img/spinner.gif' ); ?>"></div>
             </div>
         </div>
 		<?php

@@ -34,7 +34,7 @@ class XLWCTY_Post_Table extends WP_List_Table {
 	 * @since  1.0.0
 	 */
 	public function no_items() {
-		echo wpautop( __( 'No Page Available', 'woo-thank-you-page-nextmove-lite' ) );
+		echo wp_kses_post( wpautop( __( 'No Page Available', 'woo-thank-you-page-nextmove-lite' ) ) );
 	}
 
 	/**
@@ -244,7 +244,7 @@ class XLWCTY_Post_Table extends WP_List_Table {
 		if ( $item['trigger_status'] === XLWCTY_SHORT_SLUG . 'disabled' ) {
 			$tr_class = 'xlwcty_trigger_deactive';
 		}
-		echo '<tr class="' . $tr_class . '">';
+		echo '<tr class="' . esc_attr( $tr_class ) . '">';
 		$this->single_row_columns( $item );
 		echo '</tr>';
 	}

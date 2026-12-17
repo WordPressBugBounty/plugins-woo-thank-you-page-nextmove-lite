@@ -1,18 +1,18 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-$config             = array();
-$config['slug']     = '_xlwcty_social_sharing';
-$config['title']    = __( 'Join Us', 'woo-thank-you-page-nextmove-lite' );
-$config['instance'] = require __DIR__ . '/instance.php';
-$config['fields']   = array(
-	'id'                     => $config['slug'],
+$xlwcty_config             = array();
+$xlwcty_config['slug']     = '_xlwcty_social_sharing';
+$xlwcty_config['title']    = __( 'Join Us', 'woo-thank-you-page-nextmove-lite' );
+$xlwcty_config['instance'] = require __DIR__ . '/instance.php';
+$xlwcty_config['fields']   = array(
+	'id'                     => $xlwcty_config['slug'],
 	'position'               => 75,
-	'xlwcty_accordion_title' => $config['title'],
+	'xlwcty_accordion_title' => $xlwcty_config['title'],
 	'xlwcty_icon'            => 'xlwcty-fa xlwcty-fa-handshake-o',
 	'xlwcty_disabled'        => 'yes',
 	'fields'                 => array(),
 );
-$config['default']  = array();
+$xlwcty_config['default']  = array();
 
-return $config;
+return $xlwcty_config;

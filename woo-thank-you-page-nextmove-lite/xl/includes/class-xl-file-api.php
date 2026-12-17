@@ -5,10 +5,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Including WordPress Filesystem API
+ * Only the base and direct classes are needed. WP_Filesystem() is not called here any more: it ran on
+ * every request and, without FS_METHOD, wrote and removed a test file in wp-content each time.
  */
 include_once ABSPATH . '/wp-admin/includes/file.php';
-if ( function_exists( 'WP_Filesystem' ) ) {
-	WP_Filesystem();
+if ( ! class_exists( 'WP_Filesystem_Base' ) ) {
+	require_once ABSPATH . '/wp-admin/includes/class-wp-filesystem-base.php';
+}
+if ( ! class_exists( 'WP_Filesystem_Direct' ) ) {
+	require_once ABSPATH . '/wp-admin/includes/class-wp-filesystem-direct.php';
 }
 
 if ( class_exists( 'WP_Filesystem_Direct' ) ) {
@@ -16,17 +21,93 @@ if ( class_exists( 'WP_Filesystem_Direct' ) ) {
 	class Xl_File_Api extends WP_Filesystem_Direct {
 		private $upload_dir;
 		private static $ins = null;
+		private static $legacy_folders_cleaned = false;
 		private $core_dir = 'xlplugins';
 		private $component = '';
+		private $dirs_ready = false;
+
+		/**
+		 * Core folders whose protection files were checked in this request, keyed by path.
+		 *
+		 * @var array
+		 */
+		private static $protection_checked = array();
 
 		public function __construct( $component ) {
+			self::maybe_define_fs_constants();
+
 			$upload            = wp_upload_dir();
 			$this->upload_dir  = $upload['basedir'];
 			$this->xl_core_dir = $this->upload_dir . '/' . $this->core_dir;
 			$this->set_component( $component );
 
+			/** Folders are created on the first write (touch / put_contents), not on every read */
+
+			self::maybe_cleanup_legacy_upload_folders( $this );
+
+			$this->maybe_repair_protection_files();
+		}
+
+		/**
+		 * Repair the protection files of an existing core folder once per folder per request.
+		 * Sites upgraded from older cores keep the old .htaccess, which allowed *.txt, until this runs.
+		 * Requests that only read caches never write, so this cannot wait for the first write.
+		 * New folders are still created lazily, on the first write.
+		 */
+		private function maybe_repair_protection_files() {
+			if ( isset( self::$protection_checked[ $this->xl_core_dir ] ) ) {
+				return;
+			}
+			self::$protection_checked[ $this->xl_core_dir ] = true;
+
+			if ( parent::is_dir( $this->xl_core_dir ) && parent::is_writable( $this->xl_core_dir ) ) {
+				$this->maybe_write_protection_files();
+			}
+		}
+
+		/**
+		 * The permission constants are normally set by WP_Filesystem(), which is no longer called on load.
+		 * Same values WordPress computes.
+		 */
+		private static function maybe_define_fs_constants() {
+			if ( ! defined( 'FS_CHMOD_DIR' ) ) {
+				define( 'FS_CHMOD_DIR', ( fileperms( ABSPATH ) & 0777 | 0755 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- WordPress-owned filesystem constant.
+			}
+			if ( ! defined( 'FS_CHMOD_FILE' ) ) {
+				define( 'FS_CHMOD_FILE', ( fileperms( ABSPATH . 'index.php' ) & 0777 | 0644 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- WordPress-owned filesystem constant.
+			}
+		}
+
+		/**
+		 * Create the folders and protection files once per instance, before the first write.
+		 */
+		private function maybe_makedirs() {
+			if ( true === $this->dirs_ready ) {
+				return;
+			}
+			$this->dirs_ready = true;
 			$this->makedirs();
-			self::$ins = 1;
+		}
+
+		/**
+		 * Remove legacy upload folders once. Previously ran on every transient read/write.
+		 */
+		private static function maybe_cleanup_legacy_upload_folders( $file_api ) {
+			if ( self::$legacy_folders_cleaned ) {
+				return;
+			}
+			self::$legacy_folders_cleaned = true;
+
+			/**
+			 * '1' (true) = done. 'retry-{timestamp}' = a folder could not be removed: try again a day later.
+			 */
+			$state = get_option( 'xl_legacy_upload_folders_cleaned', false );
+			if ( true === $state || '1' === $state || 1 === $state ) {
+				return;
+			}
+			if ( is_string( $state ) && 0 === strpos( $state, 'retry-' ) && ( time() - (int) substr( $state, 6 ) ) < DAY_IN_SECONDS ) {
+				return;
+			}
 
 			$folder_arr = array(
 				'xl_support',
@@ -36,11 +117,17 @@ if ( class_exists( 'WP_Filesystem_Direct' ) ) {
 				'finale-woocommerce-sales-countdown-timer-discount-plugin',
 				'wcct-finale-lite',
 			);
+
+			$all_gone = true;
 			foreach ( $folder_arr as $folder_name ) {
-				$folder_path = $this->upload_dir . '/' . $folder_name;
-				$this->delete_folder( $folder_path, true );
+				$folder_path = $file_api->upload_dir . '/' . $folder_name;
+				$file_api->delete_folder( $folder_path, true );
+				if ( $file_api->is_dir( $folder_path ) ) {
+					$all_gone = false;
+				}
 			}
 
+			update_option( 'xl_legacy_upload_folders_cleaned', $all_gone ? true : 'retry-' . time(), false );
 		}
 
 
@@ -55,6 +142,7 @@ if ( class_exists( 'WP_Filesystem_Direct' ) ) {
 		}
 
 		public function touch( $file, $time = 0, $atime = 0 ) {
+			$this->maybe_makedirs();
 			$file = $this->file_path( $file );
 
 			return parent::touch( $file, $time, $atime );
@@ -85,6 +173,7 @@ if ( class_exists( 'WP_Filesystem_Direct' ) ) {
 		}
 
 		public function put_contents( $file, $contents, $mode = false ) {
+			$this->maybe_makedirs();
 			$file = $this->file_path( $file );
 
 			return parent::put_contents( $file, $contents, $mode );
@@ -97,12 +186,14 @@ if ( class_exists( 'WP_Filesystem_Direct' ) ) {
 		}
 
 		public function delete_all( $folder_name, $recursive = false ) {
-			$folder_path = $this->folder_path( $folder_name );
+			$folder_path      = $this->folder_path( $folder_name );
+			$this->dirs_ready = false;
 
 			return parent::rmdir( $folder_path, $recursive );
 		}
 
 		public function delete_folder( $folder_path, $recursive = false ) {
+			$this->dirs_ready = false;
 
 			return parent::rmdir( $folder_path, $recursive );
 		}
@@ -185,6 +276,45 @@ if ( class_exists( 'WP_Filesystem_Direct' ) ) {
 			return parent::get_contents( $file );
 		}
 
+		/**
+		 * Contents of the .htaccess file that blocks web access to the core folder.
+		 * Denies everything on Apache 2.4 (mod_authz_core) and Apache 2.2, with no file type exception.
+		 *
+		 * @return string
+		 */
+		public static function get_htaccess_rules() {
+			/** Keep byte-identical to the rules Finale Lite writes (0848747), so the two never rewrite each other's file */
+			return "Options -Indexes\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder Allow,Deny\nDeny from all\n</IfModule>\n";
+		}
+
+		/**
+		 * Write .htaccess when it is missing or its content differs (older cores allowed *.txt),
+		 * and empty index.php files so servers without .htaccess support do not list the folders.
+		 */
+		protected function maybe_write_protection_files() {
+			$base     = trailingslashit( $this->xl_core_dir );
+			$rules    = self::get_htaccess_rules();
+			$htaccess = $base . '.htaccess';
+
+			if ( ! parent::is_file( $htaccess ) || $rules !== parent::get_contents( $htaccess ) ) {
+				parent::put_contents( $htaccess, $rules );
+			}
+
+			$this->maybe_write_index_file( $base );
+		}
+
+		/**
+		 * Add an empty index.php to a folder when it has none.
+		 *
+		 * @param string $folder Folder path.
+		 */
+		protected function maybe_write_index_file( $folder ) {
+			$index = trailingslashit( $folder ) . 'index.php';
+			if ( parent::is_dir( $folder ) && ! parent::is_file( $index ) ) {
+				parent::put_contents( $index, "<?php\n// Silence is golden.\n" );
+			}
+		}
+
 		public function makedirs() {
 			$component = $this->component;
 
@@ -193,20 +323,13 @@ if ( class_exists( 'WP_Filesystem_Direct' ) ) {
 					$this->mkdir( $this->xl_core_dir );
 				}
 
-				/** creating htaccess file */
-				if ( false === $this->is_file( trailingslashit( $this->xl_core_dir ) . '/.htaccess' ) ) {
-					$file_handle = @fopen( trailingslashit( $this->xl_core_dir ) . '/.htaccess', 'w' ); // phpcs:ignore Generic.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_read_fopen
-					if ( $file_handle ) {
-						$string = "Options -Indexes\ndeny from all\n<FilesMatch '\.(txt)$'>\nOrder Allow,Deny\nAllow from all\n</FilesMatch>";
-						fwrite( $file_handle, $string ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_read_fwrite
-						fclose( $file_handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_read_fclose
-					}
-				}
+				$this->maybe_write_protection_files();
 
 				$dir = $this->xl_core_dir . '/' . $component;
 				if ( false === $this->is_dir( $dir ) ) {
 					$this->mkdir( $dir );
 				}
+				$this->maybe_write_index_file( $dir );
 			}
 		}
 	}

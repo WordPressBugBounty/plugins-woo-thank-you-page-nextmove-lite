@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Variables are scoped to this included render template.
 
 $source_left      = ! empty( $this->data->img_l_source ) ? $this->data->img_l_source : '';
 $source_right     = ! empty( $this->data->img_r_source ) ? $this->data->img_r_source : '';
@@ -24,12 +25,12 @@ XLWCTY_Core()->public->add_header_logs( sprintf( '%s - %s', $this->get_component
 		$desc_class = ' class="xlwcty_' . esc_attr( $this->data->desc_alignment ) . '"';
 	}
 	$desc_parsed = $this->data->desc ? apply_filters( 'xlwcty_the_content', $this->data->desc ) : '';
-	echo $desc_parsed ? '<div' . $desc_class . '>' . wp_kses_post( $desc_parsed ) . '</div>' : '';
+	echo $desc_parsed ? '<div' . $desc_class . '>' . wp_kses_post( $desc_parsed ) . '</div>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $desc_class is built above from a literal plus esc_attr(); the content is passed through wp_kses_post().
 	?>
     <div class="xlwcty_imgBox_w xlwcty_imgBox_2cw xlwcty_clearfix">
 		<?php
 		if ( $source_left != '' ) {
-			$left_img_link_parsed = XLWCTY_Common::maype_parse_merge_tags( $left_image_link );
+			$left_img_link_parsed = XLWCTY_Common::maype_parse_merge_tags_in_url( $left_image_link );
 			?>
             <div class="xlwcty_content xlwcty_center xlwcty_50" data-style="left">
 				<?php
@@ -43,7 +44,7 @@ XLWCTY_Core()->public->add_header_logs( sprintf( '%s - %s', $this->get_component
 			<?php
 		}
 		if ( $source_right != '' ) {
-			$right_img_link_parsed = XLWCTY_Common::maype_parse_merge_tags( $right_image_link );
+			$right_img_link_parsed = XLWCTY_Common::maype_parse_merge_tags_in_url( $right_image_link );
 			?>
             <div class="xlwcty_content xlwcty_center xlwcty_50" data-style="right">
 				<?php
@@ -61,7 +62,7 @@ XLWCTY_Core()->public->add_header_logs( sprintf( '%s - %s', $this->get_component
 	<?php
 	if ( $this->data->show_btn == 'yes' && $this->data->btn_text != '' ) {
 		$btn_link        = ! empty( $this->data->btn_link ) ? $this->data->btn_link : '';
-		$btn_link_parsed = XLWCTY_Common::maype_parse_merge_tags( $btn_link );
+		$btn_link_parsed = XLWCTY_Common::maype_parse_merge_tags_in_url( $btn_link );
 		$btn_text_parsed = XLWCTY_Common::maype_parse_merge_tags( $this->data->btn_text );
 		?>
         <div class="xlwcty_clear_20"></div>

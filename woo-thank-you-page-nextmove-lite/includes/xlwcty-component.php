@@ -139,7 +139,7 @@ abstract class XLWCTY_Component {
 
 	public function display_component_shortcode_view() {
 		ob_start();
-		echo '<div class="xlwcty_wrap xlwcty_shortcode" data-component="' . $this->get_slug() . '">';
+		echo '<div class="xlwcty_wrap xlwcty_shortcode" data-component="' . esc_attr( $this->get_slug() ) . '">';
 		$this->get_view();
 		echo '</div>';
 
@@ -286,6 +286,18 @@ abstract class XLWCTY_Component {
 		$component = $this->get_component();
 
 		return isset( $component[ $property ] ) ? $component[ $property ] : '';
+	}
+
+	public function get_visibility_classes() {
+		$classes = '';
+		if ( ! empty( $this->data->hide_desktop ) ) {
+			$classes .= ' xlwcty_hide_desktop';
+		}
+		if ( ! empty( $this->data->hide_mobile ) ) {
+			$classes .= ' xlwcty_hide_mobile';
+		}
+
+		return $classes;
 	}
 
 	public function get_component() {

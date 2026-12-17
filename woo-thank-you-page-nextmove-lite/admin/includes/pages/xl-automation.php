@@ -1,9 +1,9 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-if ( ! class_exists( 'XL_Addon_Install_Automation' ) ) {
+if ( ! class_exists( 'XLWCTY_Addon_Install_Automation' ) ) {
 	#[AllowDynamicProperties]
-	class XL_Addon_Install_Automation {
+	class XLWCTY_Addon_Install_Automation {
 		public static $name = 'FunnelKit Automations';
 
 		public static function render() {
@@ -35,11 +35,11 @@ if ( ! class_exists( 'XL_Addon_Install_Automation' ) ) {
 			?>
 			<section class="xl_screenshot">
 				<div class="xli_cont">
-					<img class="xli_addon_image" src="<?php echo esc_url( $img ); ?>" alt="<?php esc_attr_e( self::$name ); ?>"/>
+					<img class="xli_addon_image" src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( self::$name ); ?>"/>
 					<a href="<?php echo esc_url( $img ); ?>" id="xli_product_image" class="xl_hover"></a>
 					<div id="xli_image_modal" class="xli_screenshot">
 						<span class="xli_close_btn">&times;</span>
-						<img src="<?php echo esc_url( $img ); ?>" class="xli_model_content" alt="<?php esc_attr_e( self::$name ); ?>"/>
+						<img src="<?php echo esc_url( $img ); ?>" class="xli_model_content" alt="<?php echo esc_attr( self::$name ); ?>"/>
 					</div>
 				</div>
 				<ul>
@@ -71,7 +71,7 @@ if ( ! class_exists( 'XL_Addon_Install_Automation' ) ) {
 					<button id="xl_install_button" class="button button-primary" data-xl-slug="wp-marketing-automations" data-xl-file="/wp-marketing-automations.php">
 						<?php
 						/* translators: %s: plugin name */
-						printf( __( 'Activate %s', 'woo-thank-you-page-nextmove-lite' ), 'FunnelKit Automations' );
+						printf( esc_html__( 'Activate %s', 'woo-thank-you-page-nextmove-lite' ), 'FunnelKit Automations' );
 						?>
 					</button>
 				</div>

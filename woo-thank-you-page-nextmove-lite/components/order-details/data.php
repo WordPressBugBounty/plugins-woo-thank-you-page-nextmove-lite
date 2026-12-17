@@ -1,19 +1,19 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-$config             = array();
-$config['slug']     = '_xlwcty_order_details';
-$config['title']    = __( 'Order Details', 'woo-thank-you-page-nextmove-lite' );
-$config['instance'] = require __DIR__ . '/instance.php';
-$config['fields']   = array(
-	'id'                     => $config['slug'],
-	'xlwcty_accordion_title' => $config['title'],
+$xlwcty_config             = array();
+$xlwcty_config['slug']     = '_xlwcty_order_details';
+$xlwcty_config['title']    = __( 'Order Details', 'woo-thank-you-page-nextmove-lite' );
+$xlwcty_config['instance'] = require __DIR__ . '/instance.php';
+$xlwcty_config['fields']   = array(
+	'id'                     => $xlwcty_config['slug'],
+	'xlwcty_accordion_title' => $xlwcty_config['title'],
 	'xlwcty_icon'            => 'xlwcty-fa xlwcty-fa-shopping-cart',
 	'position'               => 5,
 	'fields'                 => array(
 		array(
 			'name'                       => __( 'Enable', 'woo-thank-you-page-nextmove-lite' ),
-			'id'                         => $config['slug'] . '_enable',
+			'id'                         => $xlwcty_config['slug'] . '_enable',
 			'type'                       => 'xlwcty_switch',
 			'row_classes'                => array( 'xlwcty_is_enable' ),
 			'label'                      => array(
@@ -21,25 +21,25 @@ $config['fields']   = array(
 				'off' => __( 'No', 'woo-thank-you-page-nextmove-lite' ),
 			),
 			'before_row'                 => array( 'XLWCTY_Admin_CMB2_Support', 'cmb_before_row_cb' ),
-			'xlwcty_accordion_title'     => $config['title'],
-			'xlwcty_component'           => $config['slug'],
+			'xlwcty_accordion_title'     => $xlwcty_config['title'],
+			'xlwcty_component'           => $xlwcty_config['slug'],
 			'xlwcty_is_accordion_opened' => false,
 			'after'                      => include_once __DIR__ . '/help.php',
 		),
 		array(
 			'name'        => __( 'Heading', 'woo-thank-you-page-nextmove-lite' ),
-			'id'          => $config['slug'] . '_heading',
+			'id'          => $xlwcty_config['slug'] . '_heading',
 			'desc'        => '<a href="javascript:void(0);" onclick="xlwcty_show_tb(\'Merge Tags\',\'xlwcty_merge_tags_invenotry_bar_help\');">' . esc_html__( 'Dynamic merge tags list', 'woo-thank-you-page-nextmove-lite' ) . '</a>',
 			'type'        => 'text',
 			'row_classes' => array( 'xlwcty_no_border' ),
 			'attributes'  => array(
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'        => __( 'Heading font size', 'woo-thank-you-page-nextmove-lite' ),
-			'id'          => $config['slug'] . '_heading_font_size',
+			'id'          => $xlwcty_config['slug'] . '_heading_font_size',
 			'type'        => 'text_small',
 			'row_classes' => array( 'xlwcty_hide_label', 'xlwcty_pt0', 'xlwcty_combine_2_field_start' ),
 			'before'      => '<p>' . esc_html__( 'Font Size (px)', 'woo-thank-you-page-nextmove-lite' ) . '</p>',
@@ -47,13 +47,13 @@ $config['fields']   = array(
 				'type'                   => 'number',
 				'min'                    => '0',
 				'pattern'                => '\d*',
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'        => __( 'Heading alignment', 'woo-thank-you-page-nextmove-lite' ),
-			'id'          => $config['slug'] . '_heading_alignment',
+			'id'          => $xlwcty_config['slug'] . '_heading_alignment',
 			'type'        => 'select',
 			'row_classes' => array( 'xlwcty_hide_label', 'xlwcty_pt0', 'xlwcty_combine_2_field_end' ),
 			'before'      => '<p>' . esc_html__( 'Alignment', 'woo-thank-you-page-nextmove-lite' ) . '</p>',
@@ -63,24 +63,24 @@ $config['fields']   = array(
 				'right'  => __( 'Right', 'woo-thank-you-page-nextmove-lite' ),
 			),
 			'attributes'  => array(
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'        => __( 'Description', 'woo-thank-you-page-nextmove-lite' ),
-			'id'          => $config['slug'] . '_after_heading_desc',
+			'id'          => $xlwcty_config['slug'] . '_after_heading_desc',
 			'type'        => 'textarea_small',
 			'row_classes' => array( 'xlwcty_no_border' ),
 			'desc'        => '<a href="javascript:void(0);" onclick="xlwcty_show_tb(\'Merge Tags\',\'xlwcty_merge_tags_invenotry_bar_help\');">' . esc_html__( 'Dynamic merge tags list', 'woo-thank-you-page-nextmove-lite' ) . '</a>',
 			'attributes'  => array(
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'        => __( 'Description alignment', 'woo-thank-you-page-nextmove-lite' ),
-			'id'          => $config['slug'] . '_after_heading_desc_alignment',
+			'id'          => $xlwcty_config['slug'] . '_after_heading_desc_alignment',
 			'type'        => 'select',
 			'row_classes' => array( 'xlwcty_hide_label', 'xlwcty_pt0', 'xlwcty_select_small' ),
 			'before'      => '<p>' . esc_html__( 'Alignment', 'woo-thank-you-page-nextmove-lite' ) . '</p>',
@@ -90,63 +90,63 @@ $config['fields']   = array(
 				'right'  => __( 'Right', 'woo-thank-you-page-nextmove-lite' ),
 			),
 			'attributes'  => array(
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'       => __( 'Layout', 'woo-thank-you-page-nextmove-lite' ),
-			'id'         => $config['slug'] . '_layout',
+			'id'         => $xlwcty_config['slug'] . '_layout',
 			'type'       => 'radio_inline',
 			'options'    => array(
 				'two_column' => __( 'Advanced', 'woo-thank-you-page-nextmove-lite' ),
 				'default'    => __( 'Native WooCommerce', 'woo-thank-you-page-nextmove-lite' ),
 			),
 			'attributes' => array(
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'       => __( 'Display Downloads', 'woo-thank-you-page-nextmove-lite' ),
-			'id'         => $config['slug'] . '_downloads',
+			'id'         => $xlwcty_config['slug'] . '_downloads',
 			'type'       => 'radio_inline',
 			'options'    => array(
 				'section' => __( 'Section (Below order details)', 'woo-thank-you-page-nextmove-lite' ),
 				'inline'  => __( 'Inline (Below each order line item)', 'woo-thank-you-page-nextmove-lite' ),
 			),
 			'attributes' => array(
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'       => __( 'Display Images', 'woo-thank-you-page-nextmove-lite' ),
-			'id'         => $config['slug'] . '_display_images',
+			'id'         => $xlwcty_config['slug'] . '_display_images',
 			'type'       => 'radio_inline',
 			'options'    => array(
 				'yes' => __( 'Yes', 'woo-thank-you-page-nextmove-lite' ),
 				'no'  => __( 'No', 'woo-thank-you-page-nextmove-lite' ),
 			),
 			'attributes' => array(
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'        => __( 'Description below order table', 'woo-thank-you-page-nextmove-lite' ),
-			'id'          => $config['slug'] . '_below_order_table_desc',
+			'id'          => $xlwcty_config['slug'] . '_below_order_table_desc',
 			'type'        => 'textarea_small',
 			'row_classes' => array( 'xlwcty_no_border' ),
 			'desc'        => '<a href="javascript:void(0);" onclick="xlwcty_show_tb(\'Merge Tags\',\'xlwcty_merge_tags_invenotry_bar_help\');">' . esc_html__( 'Dynamic merge tags list', 'woo-thank-you-page-nextmove-lite' ) . '</a>',
 			'attributes'  => array(
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'        => __( 'Description alignment', 'woo-thank-you-page-nextmove-lite' ),
-			'id'          => $config['slug'] . '_below_order_table_desc_alignment',
+			'id'          => $xlwcty_config['slug'] . '_below_order_table_desc_alignment',
 			'type'        => 'select',
 			'row_classes' => array( 'xlwcty_hide_label', 'xlwcty_pt0', 'xlwcty_select_small' ),
 			'before'      => '<p>' . esc_html__( 'Alignment', 'woo-thank-you-page-nextmove-lite' ) . '</p>',
@@ -156,13 +156,13 @@ $config['fields']   = array(
 				'right'  => __( 'Right', 'woo-thank-you-page-nextmove-lite' ),
 			),
 			'attributes'  => array(
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'        => __( 'Border', 'woo-thank-you-page-nextmove-lite' ),
-			'id'          => $config['slug'] . '_border_style',
+			'id'          => $xlwcty_config['slug'] . '_border_style',
 			'type'        => 'select',
 			'row_classes' => array( 'xlwcty_no_border', 'xlwcty_select_small', 'xlwcty_combine_3_field_start' ),
 			'before'      => '<p class="xlwcty_mt5 xlwcty_mb5">' . esc_html__( 'Style', 'woo-thank-you-page-nextmove-lite' ) . '</p>',
@@ -174,13 +174,13 @@ $config['fields']   = array(
 				'none'   => __( 'None', 'woo-thank-you-page-nextmove-lite' ),
 			),
 			'attributes'  => array(
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'        => __( 'Border Width', 'woo-thank-you-page-nextmove-lite' ),
-			'id'          => $config['slug'] . '_border_width',
+			'id'          => $xlwcty_config['slug'] . '_border_width',
 			'type'        => 'text_small',
 			'row_classes' => array( 'xlwcty_no_border', 'xlwcty_hide_label', 'xlwcty_combine_3_field_middle' ),
 			'before'      => '<p class="xlwcty_mt5 xlwcty_mb5">' . esc_html__( 'Width (px)', 'woo-thank-you-page-nextmove-lite' ) . '</p>',
@@ -188,58 +188,58 @@ $config['fields']   = array(
 				'type'                   => 'number',
 				'min'                    => '0',
 				'pattern'                => '\d*',
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'        => __( 'Border Color', 'woo-thank-you-page-nextmove-lite' ),
-			'id'          => $config['slug'] . '_border_color',
+			'id'          => $xlwcty_config['slug'] . '_border_color',
 			'type'        => 'colorpicker',
 			'row_classes' => array( 'xlwcty_hide_label', 'xlwcty_combine_3_field_end' ),
 			'before'      => '<p class="xlwcty_mt5 xlwcty_mb5">' . esc_html__( 'Color', 'woo-thank-you-page-nextmove-lite' ) . '</p>',
 			'attributes'  => array(
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'        => __( 'Background', 'woo-thank-you-page-nextmove-lite' ),
 			'desc'        => __( 'Component background color', 'woo-thank-you-page-nextmove-lite' ),
-			'id'          => $config['slug'] . '_component_bg',
+			'id'          => $xlwcty_config['slug'] . '_component_bg',
 			'type'        => 'colorpicker',
 			'row_classes' => array(),
 			'attributes'  => array(
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'        => __( 'Hide on', 'woo-thank-you-page-nextmove-lite' ),
 			'desc'        => __( 'Desktop', 'woo-thank-you-page-nextmove-lite' ),
-			'id'          => $config['slug'] . '_hide_desktop',
+			'id'          => $xlwcty_config['slug'] . '_hide_desktop',
 			'type'        => 'checkbox',
 			'row_classes' => array( 'xlwcty_no_border', 'xlwcty_combine_2_field_start' ),
 			'attributes'  => array(
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 		),
 		array(
 			'name'        => __( 'Hide on', 'woo-thank-you-page-nextmove-lite' ),
 			'desc'        => __( 'Mobile', 'woo-thank-you-page-nextmove-lite' ),
-			'id'          => $config['slug'] . '_hide_mobile',
+			'id'          => $xlwcty_config['slug'] . '_hide_mobile',
 			'type'        => 'checkbox',
 			'row_classes' => array( 'xlwcty_no_border', 'xlwcty_hide_label', 'xlwcty_combine_2_field_end' ),
 			'attributes'  => array(
-				'data-conditional-id'    => $config['slug'] . '_enable',
+				'data-conditional-id'    => $xlwcty_config['slug'] . '_enable',
 				'data-conditional-value' => '1',
 			),
 			'after_row'   => array( 'XLWCTY_Admin_CMB2_Support', 'cmb_after_row_cb' ),
 		),
 	),
 );
-$config['default']  = array(
+$xlwcty_config['default']  = array(
 	'heading'              => __( 'Order details', 'woo-thank-you-page-nextmove-lite' ),
 	'heading_font_size'    => '20',
 	'heading_alignment'    => 'left',
@@ -256,4 +256,4 @@ $config['default']  = array(
 	'component_bg_color'   => '#ffffff',
 );
 
-return $config;
+return $xlwcty_config;

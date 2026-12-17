@@ -1,4 +1,6 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared XL hooks are public compatibility APIs.
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- Shared XL core intentionally uses the 'xlplugins' text domain.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
@@ -53,12 +55,12 @@ class XL_Support {
 		/* Queue up needed information. */
 		$php_extensions         = get_loaded_extensions();
 		$php_ini_get            = array( 'memory_limit', 'max_execution_time', 'upload_max_filesize', 'max_file_uploads', 'post_max_size', 'max_input_vars' );
-		$mysql_version          = $wpdb->get_var( $wpdb->prepare( 'SELECT VERSION() AS %s', 'version' ) );
-		$db_character_set       = $wpdb->get_var( 'SELECT @@character_set_database' );
-		$db_collation           = $wpdb->get_var( 'SELECT @@collation_database' );
+		$mysql_version          = $wpdb->get_var( $wpdb->prepare( 'SELECT VERSION() AS %s', 'version' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- system status report, reads server values once per request.
+		$db_character_set       = $wpdb->get_var( 'SELECT @@character_set_database' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- system status report, reads server values once per request.
+		$db_collation           = $wpdb->get_var( 'SELECT @@collation_database' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- system status report, reads server values once per request.
 		$plugins                = get_plugins();
 		$active_plugins         = get_option( 'active_plugins', array() );
-		$active_network_plugins = is_multisite() ? $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->sitemeta} WHERE meta_key=%s", 'active_sitewide_plugins' ) ) : array();
+		$active_network_plugins = is_multisite() ? get_site_option( 'active_sitewide_plugins', array() ) : array();
 		$has_log_files          = false;
 		$theme                  = array();
 		$get_theme_info         = wp_get_theme();
@@ -99,13 +101,19 @@ class XL_Support {
 		$output['php']['mysql_collation'] = $db_collation;
 
 		/* Web server information. */
+		/** $_SERVER keys are missing under WP-CLI and some SAPIs */
+		$server_software = isset( $_SERVER['SERVER_SOFTWARE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) ) : '';
+		$server_port     = isset( $_SERVER['SERVER_PORT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SERVER_PORT'] ) ) : '';
+		$document_root   = isset( $_SERVER['DOCUMENT_ROOT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) : '';
+
 		$report                            .= '*** Web Server Information ***' . "\n";
-		$report                            .= 'Software: ' . $_SERVER['SERVER_SOFTWARE'] . "\n";
-		$output['server']['software']      = $_SERVER['SERVER_SOFTWARE'];
-		$report                            .= 'Port: ' . $_SERVER['SERVER_PORT'] . "\n";
-		$output['server']['post']          = $_SERVER['SERVER_PORT'];
-		$report                            .= 'Document Root: ' . $_SERVER['DOCUMENT_ROOT'] . "\n\n";
-		$output['server']['document_root'] = $_SERVER['DOCUMENT_ROOT'];
+		$report                            .= 'Software: ' . $server_software . "\n";
+		$output['server']['software']      = $server_software;
+		$report                            .= 'Port: ' . $server_port . "\n";
+		$output['server']['port']          = $server_port;
+		$output['server']['post']          = $server_port; // Old misspelled key, kept for existing readers.
+		$report                            .= 'Document Root: ' . $document_root . "\n\n";
+		$output['server']['document_root'] = $document_root;
 
 		/* WordPress information. */
 		$report                                 .= '*** WordPress Information ***' . "\n";
@@ -169,9 +177,9 @@ class XL_Support {
 		/* Multi site plugin information. */
 		if ( is_multisite() && ! empty( $active_network_plugins ) ) {
 			$report                 .= '*** Network Active Plugins ***' . "\n";
-			$active_network_plugins = maybe_unserialize( $active_network_plugins );
+			$active_network_plugins = (array) maybe_unserialize( $active_network_plugins );
 			foreach ( $active_network_plugins as $plugin_slug => $activated ) {
-				$plugin                                         = get_plugin_data( WP_CONTENT_DIR . '/plugins/' . $plugin_slug );
+				$plugin                                         = get_plugin_data( WP_PLUGIN_DIR . '/' . $plugin_slug );
 				$report                                         .= $plugin['Name'] . ' (' . $plugin['Version'] . ')' . "\n";
 				$output['network_plugins']["{$plugin['Name']}"] = $plugin['Version'];
 			}
@@ -221,12 +229,12 @@ class XL_Support {
 	public function fetch_tools_data() {
 		// Verify nonce for CSRF protection.
 		if ( ! isset( $_POST['security'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['security'] ) ), 'xl_fetch_tools_nonce' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Security check failed.', 'finale-woocommerce-sales-countdown-timer-discount' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Security check failed.', 'xlplugins' ) ), 403 );
 		}
 
 		// Verify user has appropriate capability.
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'You do not have permission to perform this action.', 'finale-woocommerce-sales-countdown-timer-discount' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'You do not have permission to perform this action.', 'xlplugins' ) ), 403 );
 		}
 
 		if ( isset( $_POST['plugins'] ) && $_POST['plugins'] != '' ) {
@@ -237,8 +245,8 @@ class XL_Support {
 	}
 
 	public function js_script() {
-		// Only output on admin pages where this is needed.
-		if ( ! current_user_can( 'manage_options' ) ) {
+		// Only output on the XL dashboard page (register_dashboard() ran), where the add-on selector lives.
+		if ( ! current_user_can( 'manage_options' ) || ! class_exists( 'XL_dashboard' ) || true !== XL_dashboard::$is_dashboard_page ) {
 			return;
 		}
 
@@ -247,19 +255,17 @@ class XL_Support {
         <script>
             (function ($) {
                 var xlToolsNonce = '<?php echo esc_js( $nonce ); ?>';
+                var xlAjaxUrl = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
 
                 function xl_core() {
-                    console.log("xlcore script included");
                     $(".xl_dashboard_tab_content #choose_addon").on("change", function () {
                         var hasTools = $(this).find("option:selected").attr('data-tools');
                         var plugin = $(this).val();
                         if (hasTools == 1) {
-                            console.log(hasTools);
-
                             $(".xl_system_info_url").val("");
                             $.ajax({
                                 method: 'post',
-                                url: 'admin-ajax.php',
+                                url: xlAjaxUrl,
                                 data: {
                                     action: 'xl_fetch_tools_data',
                                     plugins: plugin,
@@ -288,65 +294,103 @@ class XL_Support {
 		<?php
 	}
 
+	/**
+	 * Whether the current request is an admin running a Tools tab action with a valid nonce.
+	 *
+	 * @param string $param  Query arg name.
+	 * @param string $value  Expected value.
+	 * @param string $action Nonce action.
+	 *
+	 * @return bool|null Null when the action was not requested, false when it fails the checks.
+	 */
+	protected function is_tool_request( $param, $value, $action ) {
+		if ( ! isset( $_GET[ $param ] ) || $value !== sanitize_text_field( wp_unslash( $_GET[ $param ] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- routing only, the nonce is verified below.
+			return null;
+		}
+
+		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+
+		return current_user_can( 'manage_options' ) && false !== wp_verify_nonce( $nonce, $action );
+	}
+
+	/**
+	 * Print a Tools tab notice.
+	 *
+	 * @param string $message Message.
+	 * @param string $type    success or error.
+	 */
+	protected function print_tool_notice( $message, $type = 'success' ) {
+		?>
+        <div class="notice notice-<?php echo esc_attr( $type ); ?> is-dismissible">
+            <p><?php echo esc_html( $message ); ?></p>
+        </div>
+		<?php
+	}
+
 	public function tools_right_area() {
-		if ( isset( $_GET['xl_transient'] ) && ( 'clear' === sanitize_text_field( wp_unslash( $_GET['xl_transient'] ) ) ) ) {
+		$clear_request = $this->is_tool_request( 'xl_transient', 'clear', 'xl_tools_clear_transients' );
+		if ( true === $clear_request ) {
 			$xl_transient_obj = XL_Transient::get_instance();
 			$xl_transient_obj->delete_force_transients();
 
-			$message = __( 'All Plugins transients cleared.', 'xlplugins' );
-
-			ob_start();
-			?>
-            <div class="notice notice-success is-dismissible">
-                <p><?php echo $message; ?></p>
-            </div>
-			<?php
-			echo ob_get_clean();
+			$this->print_tool_notice( __( 'All Plugins transients cleared.', 'xlplugins' ) );
 		}
-		if ( isset( $_GET['xl_tracking'] ) && ( 'reset' === sanitize_text_field( wp_unslash( $_GET['xl_tracking'] ) ) ) ) {
+
+		$reset_request = $this->is_tool_request( 'xl_tracking', 'reset', 'xl_tools_reset_tracking' );
+		if ( true === $reset_request ) {
 			delete_option( 'xlp_is_opted' );
 
 			if ( wp_next_scheduled( 'xl_new_maybe_track_usage_scheduled' ) ) {
 				wp_clear_scheduled_hook( 'xl_new_maybe_track_usage_scheduled' );
 			}
 
-			$message = __( 'Usage tracking settings successfully reset.', 'xlplugins' );
-
-			ob_start();
-			?>
-            <div class="notice notice-success is-dismissible">
-                <p><?php echo $message; ?></p>
-            </div>
-			<?php
-			echo ob_get_clean();
+			$this->print_tool_notice( __( 'Usage tracking settings successfully reset.', 'xlplugins' ) );
 		}
-		$clear_transient_url = admin_url( 'admin.php?page=xlplugins&tab=tools&xl_transient=clear' );
-		$reset_tracking_url  = admin_url( 'admin.php?page=xlplugins&tab=tools&xl_tracking=reset' );
+
+		if ( false === $clear_request || false === $reset_request ) {
+			$this->print_tool_notice( __( 'The link has expired or you are not allowed to do this. Please try again.', 'xlplugins' ), 'error' );
+		}
+
+		/**
+		 * Link back to the admin page that is showing the tab, as the tab links in the views do: hosts register
+		 * the dashboard under different menu slugs (xlplugins, xlplugins-support, ...). XL_dashboard::$currentPage
+		 * is a host id such as 'wcct', not a menu slug, so it cannot be used here.
+		 */
+		$page_slug           = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, builds a link.
+		$tools_url           = add_query_arg( array(
+			'page' => ( '' !== $page_slug ) ? $page_slug : 'xlplugins',
+			'tab'  => 'tools',
+		), admin_url( 'admin.php' ) );
+		$clear_transient_url = wp_nonce_url( add_query_arg( 'xl_transient', 'clear', $tools_url ), 'xl_tools_clear_transients' );
+		$reset_tracking_url  = wp_nonce_url( add_query_arg( 'xl_tracking', 'reset', $tools_url ), 'xl_tools_reset_tracking' );
 		ob_start();
 		?>
         <table class="widefat" cellspacing="0">
             <tbody class="tools">
             <tr>
                 <th>
-                    <strong class="name">XLPlugins transients</strong>
-                    <p class="description">This tool will clear all the XLPlugins plugins transients cache.</p>
+                    <strong class="name"><?php esc_html_e( 'XLPlugins transients', 'xlplugins' ); ?></strong>
+                    <p class="description"><?php esc_html_e( 'This tool will clear all the XLPlugins plugins transients cache.', 'xlplugins' ); ?></p>
                 </th>
                 <td class="run-tool">
-                    <a href="<?php echo $clear_transient_url; ?>" class="button button-large">Clear transients</a>
+                    <a href="<?php echo esc_url( $clear_transient_url ); ?>" class="button button-large"><?php esc_html_e( 'Clear transients', 'xlplugins' ); ?></a>
                 </td>
             </tr>
             <tr>
                 <th>
-                    <strong class="name">Reset usage tracking</strong>
-                    <p class="description">This will reset your usage tracking settings, causing it to show the opt-in again, so that you can manage your preferences.</p>
+                    <strong class="name"><?php esc_html_e( 'Reset usage tracking', 'xlplugins' ); ?></strong>
+                    <p class="description"><?php esc_html_e( 'This will reset your usage tracking settings, causing it to show the opt-in again, so that you can manage your preferences.', 'xlplugins' ); ?></p>
                 </th>
                 <td class="run-tool">
-                    <a href="<?php echo $reset_tracking_url; ?>" class="button button-large">Reset</a>
+                    <a href="<?php echo esc_url( $reset_tracking_url ); ?>" class="button button-large"><?php esc_html_e( 'Reset', 'xlplugins' ); ?></a>
                 </td>
             </tr>
             </tbody>
         </table>
 		<?php
-		echo ob_get_clean();
+		echo ob_get_clean(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buffered markup above escapes every dynamic value.
 	}
 }
+
+/** Register the Tools tab hooks (AJAX, tools list) and the XL plugin headers on every load, not only while the Support tab renders */
+XL_Support::get_instance();

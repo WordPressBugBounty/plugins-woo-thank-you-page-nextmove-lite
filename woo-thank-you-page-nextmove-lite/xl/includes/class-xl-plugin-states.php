@@ -161,7 +161,7 @@ if ( ! class_exists( 'PW_Plugin_states' ) ) :
 				$this->is_license_invalid = false;
 			}
 
-			return $this->is_license_expired;
+			return $this->is_license_invalid;
 		}
 
 		/**

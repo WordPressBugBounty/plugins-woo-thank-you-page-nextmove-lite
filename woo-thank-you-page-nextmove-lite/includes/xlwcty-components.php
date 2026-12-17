@@ -51,12 +51,13 @@ class XLWCTY_Components {
 
 	public function load_components() {
 		/** Return if not component builder page */
+		// phpcs:ignore WordPress.Security.NonceVerification -- read-only checks that decide whether to load component classes; no state change.
 		if ( ( ! isset( $_GET['page'] ) || 'xlwcty_builder' !== $_GET['page'] ) && ! isset( $_GET['key'] ) && ! isset( $_GET['order_id'] ) && ! isset( $_POST['action'] ) ) {
 			return;
 		}
 
 		/** When only $_POST['action'] matched on admin-ajax or a front-end POST, load for this plugin's own actions only (not heartbeat, other plugins' calls or arbitrary form posts) */
-		$matched_by_get = ( isset( $_GET['page'] ) && 'xlwcty_builder' === $_GET['page'] ) || isset( $_GET['key'] ) || isset( $_GET['order_id'] );
+		$matched_by_get = ( isset( $_GET['page'] ) && 'xlwcty_builder' === $_GET['page'] ) || isset( $_GET['key'] ) || isset( $_GET['order_id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, see above.
 		if ( ! $matched_by_get && ( wp_doing_ajax() || ! is_admin() ) && ! $this->is_plugin_ajax_action() ) {
 			return;
 		}

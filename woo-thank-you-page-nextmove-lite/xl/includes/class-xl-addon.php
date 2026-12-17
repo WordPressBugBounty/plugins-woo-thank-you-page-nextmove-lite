@@ -1,4 +1,5 @@
 <?php
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- Shared XL core intentionally uses the 'xlplugins' text domain.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
@@ -140,7 +141,7 @@ class XL_addon extends PW_Plugin_states {
 					'url'   => $this->buy_now_link,
 				);
 
-				$this->status_config = array( sprintf( __( 'Available For Install. <a target="_blank" href="%s"> Download Now</a>', 'xlplugins' ), $this->status_link ) );
+				$this->status_config = array( esc_html__( 'Available For Install.', 'xlplugins' ) . ' <a target="_blank" href="' . esc_url( $this->status_link ) . '">' . esc_html__( 'Download Now', 'xlplugins' ) . '</a>' );
 
 			} else {
 				$this->button_config = array(
@@ -149,7 +150,7 @@ class XL_addon extends PW_Plugin_states {
 					'url'   => $this->buy_now_link,
 				);
 
-				$this->status_config = array( sprintf( __( 'License Not Available. <a target="_blank" href="%s"> Purchase Now</a>', 'xlplugins' ), $this->status_link ) );
+				$this->status_config = array( esc_html__( 'License Not Available.', 'xlplugins' ) . ' <a target="_blank" href="' . esc_url( $this->status_link ) . '">' . esc_html__( 'Purchase Now', 'xlplugins' ) . '</a>' );
 
 			}
 		}

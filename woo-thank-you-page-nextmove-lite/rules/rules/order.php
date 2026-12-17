@@ -171,7 +171,8 @@ class xlwcty_Rule_Order_Category extends xlwcty_Rule_Base {
 
 	public function get_possibile_rule_values() {
 		$result = array();
-		$terms  = get_terms( 'product_cat', array(
+		$terms  = get_terms( array(
+			'taxonomy'   => 'product_cat',
 			'hide_empty' => false,
 		) );
 		if ( $terms && ! is_wp_error( $terms ) ) {
@@ -259,7 +260,8 @@ class xlwcty_Rule_Order_Item_Type extends xlwcty_Rule_Base {
 
 	public function get_possibile_rule_values() {
 		$result = array();
-		$terms  = get_terms( 'product_type', array(
+		$terms  = get_terms( array(
+			'taxonomy'   => 'product_type',
 			'hide_empty' => false,
 		) );
 		if ( $terms && ! is_wp_error( $terms ) ) {

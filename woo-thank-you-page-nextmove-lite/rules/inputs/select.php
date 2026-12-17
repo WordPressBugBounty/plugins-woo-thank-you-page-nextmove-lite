@@ -67,7 +67,7 @@ class xlwcty_Input_Select {
 			$field['name'] .= '[]';
 		}
 
-		echo '<select id="' . esc_attr( $field['id'] ) . '" class="' . esc_attr( $field['class'] ) . '" name="' . xlwcty_Input_Builder::esc_name( $field['name'] ) . '" ' . $multiple . ' >';
+		echo '<select id="' . esc_attr( $field['id'] ) . '" class="' . esc_attr( $field['class'] ) . '" name="' . xlwcty_Input_Builder::esc_name( $field['name'] ) . '" ' . $multiple . ' >'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_name() is esc_attr() that only restores <%= %> tokens; $multiple is a hardcoded attribute string
 
 		// null
 		if ( $field['allow_null'] ) {
@@ -91,7 +91,7 @@ class xlwcty_Input_Select {
 							if ( $field['class'] == 'rule_type' && empty( $rule_object ) ) {
 								$disabled = 'disabled';
 							}
-							echo '<option value="' . esc_attr( $id ) . '" ' . $selected . ' ' . $disabled . '>' . esc_html( $label ) . '</option>';
+							echo '<option value="' . esc_attr( $id ) . '" ' . $selected . ' ' . $disabled . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $selected and $disabled are hardcoded attribute strings
 						}
 					}
 
@@ -100,7 +100,7 @@ class xlwcty_Input_Select {
 					}
 				} else {
 					$selected = in_array( $key, $field['value'] ) ? 'selected="selected"' : '';
-					echo '<option value="' . esc_attr( $key ) . '" ' . $selected . '>' . esc_html( $value ) . '</option>';
+					echo '<option value="' . esc_attr( $key ) . '" ' . $selected . '>' . esc_html( $value ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $selected is a hardcoded attribute string
 				}
 			}
 		}

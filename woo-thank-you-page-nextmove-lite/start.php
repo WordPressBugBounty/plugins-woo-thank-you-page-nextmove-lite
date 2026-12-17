@@ -1,11 +1,13 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared XL hook retained for compatibility.
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Shared XL global names are retained for cross-plugin compatibility.
 
 /**
  * This file is to initiate XL core and to run some common methods and decide which XL core should run
  */
 
-$this_current_version = '6.10';
+$xlwcty_current_version = '6.11';
 
 if ( ! class_exists( 'XL_Common' ) ) {
 
@@ -13,7 +15,7 @@ if ( ! class_exists( 'XL_Common' ) ) {
 
 		public static $is_xl_loaded = false;
 
-		public static $current_version = '6.10';
+		public static $current_version = '6.11';
 
 		public static function include_xl_core() {
 
@@ -64,6 +66,7 @@ if ( ! class_exists( 'XL_Common' ) ) {
 			if ( ! is_admin() ) {
 				return;
 			}
+			// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- XL core's own text domain, loaded from its bundled folder.
 			load_plugin_textdomain( 'xlplugins', false, $get_global_path . 'languages/' );
 			wp_enqueue_script( 'wp-util' );
 			wp_localize_script( 'wp-util', 'xlplugins', array(
@@ -84,14 +87,14 @@ if ( ! $xl_ultimate_latest_core_all || count( $xl_ultimate_latest_core_all ) <= 
 	$xl_ultimate_latest_core_all                                                     = array();
 	$xl_ultimate_latest_core_all['plugins']                                          = array();
 	$xl_ultimate_latest_core_all['plugins'][ plugin_basename( XLWCTY_PLUGIN_FILE ) ] = array(
-		'version'     => $this_current_version,
+		'version'     => $xlwcty_current_version,
 		'plugin_path' => dirname( XLWCTY_PLUGIN_FILE ),
 	);
 } else {
 	//if not registered yet
 	if ( ! isset( $xl_ultimate_latest_core_all['plugins'][ plugin_basename( XLWCTY_PLUGIN_FILE ) ] ) ) {
 		$xl_ultimate_latest_core_all['plugins'][ plugin_basename( XLWCTY_PLUGIN_FILE ) ] = array(
-			'version'     => $this_current_version,
+			'version'     => $xlwcty_current_version,
 			'plugin_path' => dirname( XLWCTY_PLUGIN_FILE ),
 		);
 	}
@@ -101,19 +104,19 @@ if ( ! $xl_ultimate_latest_core_all || count( $xl_ultimate_latest_core_all ) <= 
 if ( ! isset( $xl_ultimate_latest_core_all['latest'] ) ) {
 	$xl_ultimate_latest_core_all['latest'] = array(
 		'basename'    => plugin_basename( XLWCTY_PLUGIN_FILE ),
-		'version'     => $this_current_version,
+		'version'     => $xlwcty_current_version,
 		'plugin_path' => dirname( XLWCTY_PLUGIN_FILE ),
 	);
 
 } else {
 	//if latest framework exists and have for the same plugin
 	//if current version is same as the saved one
-	if ( version_compare( $this_current_version, $xl_ultimate_latest_core_all['latest']['version'], '<' ) ) {
+	if ( version_compare( $xlwcty_current_version, $xl_ultimate_latest_core_all['latest']['version'], '<' ) ) {
 		//do nothing
 	} else {
 		$xl_ultimate_latest_core_all['latest'] = array(
 			'basename'    => plugin_basename( XLWCTY_PLUGIN_FILE ),
-			'version'     => $this_current_version,
+			'version'     => $xlwcty_current_version,
 			'plugin_path' => dirname( XLWCTY_PLUGIN_FILE ),
 		);
 	}

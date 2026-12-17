@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Variables are scoped to this included admin template.
 ?>
 <td class="rule-type">
 	<?php
@@ -25,6 +26,6 @@ XLWCTY_Common::render_rule_choice_template( array(
 	'operator'  => false,
 ) );
 ?>
-<td class="loading" colspan="2" style="display:none;"><?php _e( 'Loading...', 'woo-thank-you-page-nextmove-lite' ); ?></td>
-<td class="add"><a href="#" class="xlwcty-add-rule button"><?php _e( 'AND', 'woo-thank-you-page-nextmove-lite' ); ?></a></td>
+<td class="loading" colspan="2" style="display:none;"><?php esc_html_e( 'Loading...', 'woo-thank-you-page-nextmove-lite' ); ?></td>
+<td class="add"><a href="#" class="xlwcty-add-rule button"><?php esc_html_e( 'AND', 'woo-thank-you-page-nextmove-lite' ); ?></a></td>
 <td class="remove"><a href="#" class="xlwcty-remove-rule xlwcty-button-remove"></a></td>

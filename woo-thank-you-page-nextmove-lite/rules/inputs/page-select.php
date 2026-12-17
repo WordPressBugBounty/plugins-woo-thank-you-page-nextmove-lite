@@ -35,7 +35,7 @@ class xlwcty_Input_Page_Select extends xlwcty_Input_Text {
 			'selected'         => absint( $value ),
 		);
 
-		echo wp_dropdown_pages( $args );
+		echo wp_dropdown_pages( $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core wp_dropdown_pages() returns escaped HTML
 
 	}
 

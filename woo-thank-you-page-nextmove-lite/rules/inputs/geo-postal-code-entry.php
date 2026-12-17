@@ -41,15 +41,15 @@ class xlwcty_Input_Geo_Postal_Code_Entry {
 
         <table style="width:100%;">
             <tr>
-                <td style="width:162px;"><?php _e( 'Distance ( km )', 'woo-thank-you-page-nextmove-lite' ); ?></td>
-                <td><?php _e( 'Zip/Postalcode ( One per line )', 'woo-thank-you-page-nextmove-lite' ); ?></td>
+                <td style="width:162px;"><?php esc_html_e( 'Distance ( km )', 'woo-thank-you-page-nextmove-lite' ); ?></td>
+                <td><?php esc_html_e( 'Zip/Postalcode ( One per line )', 'woo-thank-you-page-nextmove-lite' ); ?></td>
             </tr>
             <tr>
                 <td style="width:162px; vertical-align:top;">
-                    <input type="text" id="<?php echo esc_attr( $field['id'] ); ?>_qty" name="<?php echo xlwcty_Input_Builder::esc_name( $field['name'] ); ?>[qty]" value="<?php echo esc_attr( isset( $value['qty'] ) ? $value['qty'] : 1 ); ?>"/>
+                    <input type="text" id="<?php echo esc_attr( $field['id'] ); ?>_qty" name="<?php echo xlwcty_Input_Builder::esc_name( $field['name'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_name() is esc_attr() that only restores the <%= %> JS template tokens ?>[qty]" value="<?php echo esc_attr( isset( $value['qty'] ) ? $value['qty'] : 1 ); ?>"/>
                 </td>
                 <td>
-					<?php echo '<textarea style="width:100%" rows="20" name="' . xlwcty_Input_Builder::esc_name( $field['name'] ) . '[codes]" type="text" id="' . esc_attr( $field['id'] ) . '" class="' . esc_attr( $field['class'] ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '">' . esc_textarea( $value['codes'] ) . '</textarea>'; ?>
+					<?php echo '<textarea style="width:100%" rows="20" name="' . xlwcty_Input_Builder::esc_name( $field['name'] ) . '[codes]" type="text" id="' . esc_attr( $field['id'] ) . '" class="' . esc_attr( $field['class'] ) . '" placeholder="' . esc_attr( $field['placeholder'] ) . '">' . esc_textarea( $value['codes'] ) . '</textarea>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_name() is esc_attr() that only restores the <%= %> JS template tokens ?>
                 </td>
                 </td>
             </tr>

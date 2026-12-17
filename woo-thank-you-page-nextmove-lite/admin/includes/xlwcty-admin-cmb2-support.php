@@ -15,13 +15,13 @@ class XLWCTY_Admin_CMB2_Support {
 			$class_single = '';
 			foreach ( $field_args['attributes'] as $attr => $val ) {
 				if ( $attr == 'class' ) {
-					$class_single .= ' ' . $val;
+					$class_single .= ' ' . esc_attr( $val );
 				}
 				// if data attribute, use single quote wraps, else double
 				$quotes     = false !== stripos( $attr, 'data-' ) ? "'" : '"';
-				$attributes .= sprintf( ' %1$s=%3$s%2$s%3$s', $attr, $val, $quotes );
+				$attributes .= sprintf( ' %1$s=%3$s%2$s%3$s', esc_attr( $attr ), esc_attr( $val ), $quotes );
 			}
-			echo '<div class="xlwcty_custom_wrapper_group' . $class_single . '" ' . $attributes . '>';
+			echo '<div class="xlwcty_custom_wrapper_group' . $class_single . '" ' . $attributes . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $class_single and $attributes are built from esc_attr()'d parts above.
 		}
 	}
 
@@ -48,14 +48,13 @@ class XLWCTY_Admin_CMB2_Support {
 		);
 		$field_args      = wp_parse_args( $field_args, $default );
 		$is_active       = ( $field_args['xlwcty_is_accordion_opened'] ) ? 'active' : '';
-		$is_display_none = ( ! $field_args['xlwcty_is_accordion_opened'] ) ? "style='display:none'" : '';
 
 		$xlwcty_notice = '';
 		if ( isset( $field_args['xlwcty_error_notice'] ) && XLWCTY_Core()->data->get_option( $field_args['xlwcty_error_notice']['key'] ) == $field_args['xlwcty_error_notice']['value'] ) {
 			$xlwcty_notice = '<div class="xlwcty_error_notice">' . $field_args['xlwcty_error_notice']['error'] . '</div>';
 		}
 
-		echo '<div class="cmb2_xlwcty_wrapper_ac" data-slug="' . $field_args['xlwcty_component'] . ( isset( $field_args['xlwcty_accordion_index'] ) ? '_' . $field_args['xlwcty_accordion_index'] : '' ) . '" data-title="' . esc_attr( trim( $field_args['xlwcty_accordion_title'] ) ) . '" data-component="' . $field_args['xlwcty_component'] . '" ><div class="cmb2_xlwcty_acc_head ' . $is_active . ' "><a href="javascript:void(0);">' . esc_html( $field_args['xlwcty_accordion_title'] ) . '</a> <div class="toggleArrow"></div></div><div class="cmb2_xlwcty_wrapper_ac_data" ' . $is_display_none . '>' . $xlwcty_notice . '<div class="xlwcty_field_head">' . esc_html( $field_args['xlwcty_accordion_title'] ) . ' <a href="javascript:void(0);" onclick="xlwcty_show_tb(\'' . esc_js( sprintf( /* translators: %s: component title. */ __( '%s Settings', 'woo-thank-you-page-nextmove-lite' ), $field_args['xlwcty_accordion_title'] ) ) . '\',\'xlwcty_component_settings' . $field_args['xlwcty_component'] . '_help\');"><i class="dashicons dashicons-warning"></i> ' . esc_html__( 'See how it appears', 'woo-thank-you-page-nextmove-lite' ) . '</a></div>';
+		echo '<div class="cmb2_xlwcty_wrapper_ac" data-slug="' . esc_attr( $field_args['xlwcty_component'] ) . ( isset( $field_args['xlwcty_accordion_index'] ) ? '_' . esc_attr( $field_args['xlwcty_accordion_index'] ) : '' ) . '" data-title="' . esc_attr( trim( $field_args['xlwcty_accordion_title'] ) ) . '" data-component="' . esc_attr( $field_args['xlwcty_component'] ) . '" ><div class="cmb2_xlwcty_acc_head ' . esc_attr( $is_active ) . ' "><a href="javascript:void(0);">' . esc_html( $field_args['xlwcty_accordion_title'] ) . '</a> <div class="toggleArrow"></div></div><div class="cmb2_xlwcty_wrapper_ac_data" ' . ( ( ! $field_args['xlwcty_is_accordion_opened'] ) ? "style='display:none'" : '' ) . '>' . wp_kses_post( $xlwcty_notice ) . '<div class="xlwcty_field_head">' . esc_html( $field_args['xlwcty_accordion_title'] ) . ' <a href="javascript:void(0);" onclick="xlwcty_show_tb(\'' . esc_js( sprintf( /* translators: %s: component title. */ __( '%s Settings', 'woo-thank-you-page-nextmove-lite' ), $field_args['xlwcty_accordion_title'] ) ) . '\',\'xlwcty_component_settings' . esc_js( $field_args['xlwcty_component'] ) . '_help\');"><i class="dashicons dashicons-warning"></i> ' . esc_html__( 'See how it appears', 'woo-thank-you-page-nextmove-lite' ) . '</a></div>';
 	}
 
 	/**
@@ -82,9 +81,9 @@ class XLWCTY_Admin_CMB2_Support {
 		$get_thank_you_page_statuses = apply_filters( 'xlwcty_admin_trigger_nav', XLWCTY_Common::get_thank_you_page_statuses() );
 		$html                        = '<ul class="subsubsub subsubsub_xlwcty">';
 		$html_inside                 = array();
-		$html_inside[]               = sprintf( '<li><a href="%s" class="%s">%s</a></li>', admin_url( 'admin.php?page=wc-settings&tab=' . XLWCTY_Common::get_wc_settings_tab_slug() ), self::active_class( 'all' ), __( 'All', 'woo-thank-you-page-nextmove-lite' ) );
+		$html_inside[]               = sprintf( '<li><a href="%s" class="%s">%s</a></li>', esc_url( admin_url( 'admin.php?page=wc-settings&tab=' . XLWCTY_Common::get_wc_settings_tab_slug() ) ), esc_attr( self::active_class( 'all' ) ), esc_html__( 'All', 'woo-thank-you-page-nextmove-lite' ) );
 		foreach ( $get_thank_you_page_statuses as $status ) {
-			$html_inside[] = sprintf( '<li><a href="%s" class="%s">%s</a></li>', admin_url( 'admin.php?page=wc-settings&tab=' . XLWCTY_Common::get_wc_settings_tab_slug() . '&section=' . $status['slug'] ), self::active_class( $status['slug'] ), $status['name'] );
+			$html_inside[] = sprintf( '<li><a href="%s" class="%s">%s</a></li>', esc_url( admin_url( 'admin.php?page=wc-settings&tab=' . XLWCTY_Common::get_wc_settings_tab_slug() . '&section=' . $status['slug'] ) ), esc_attr( self::active_class( $status['slug'] ) ), esc_html( $status['name'] ) );
 		}
 
 		if ( count( $html_inside ) > 0 ) {
@@ -92,7 +91,7 @@ class XLWCTY_Admin_CMB2_Support {
 		}
 		$html .= '</ul>';
 
-		echo $html;
+		echo wp_kses_post( $html );
 	}
 
 	public static function active_class( $trigger_slug ) {
@@ -105,8 +104,8 @@ class XLWCTY_Admin_CMB2_Support {
 	}
 
 	public static function get_current_trigger() {
-		if ( isset( $_GET['page'] ) && $_GET['page'] == 'wc-settings' && isset( $_GET['section'] ) ) {
-			return $_GET['section'];
+		if ( isset( $_GET['page'] ) && $_GET['page'] == 'wc-settings' && isset( $_GET['section'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
+			return sanitize_text_field( wp_unslash( $_GET['section'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
 		}
 
 		return 'all';
@@ -131,13 +130,13 @@ class XLWCTY_Admin_CMB2_Support {
 		$class_single = '';
 		foreach ( $field_args['attributes'] as $attr => $val ) {
 			if ( $attr == 'class' ) {
-				$class_single .= ' ' . $val;
+				$class_single .= ' ' . esc_attr( $val );
 			}
 			// if data attribute, use single quote wraps, else double
 			$quotes     = false !== stripos( $attr, 'data-' ) ? "'" : '"';
-			$attributes .= sprintf( ' %1$s=%3$s%2$s%3$s', $attr, $val, $quotes );
+			$attributes .= sprintf( ' %1$s=%3$s%2$s%3$s', esc_attr( $attr ), esc_attr( $val ), $quotes );
 		}
-		echo '<div class="xlwcty_custom_wrapper_wysiwyg' . $class_single . '" ' . $attributes . '>';
+		echo '<div class="xlwcty_custom_wrapper_wysiwyg' . $class_single . '" ' . $attributes . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $class_single and $attributes are built from esc_attr()'d parts above.
 	}
 
 	public static function after_wysiwyg( $field_args, $field ) {
@@ -222,7 +221,7 @@ class XLWCTY_Admin_CMB2_Support {
 		if ( '' === $meta ) {
 			global $wpdb;
 
-			$count = $wpdb->get_var( $wpdb->prepare( "SELECT max(`menu_order`) FROM $wpdb->posts WHERE post_type = %s", XLWCTY_Common::get_thank_you_page_post_type_slug() ) );
+			$count = $wpdb->get_var( $wpdb->prepare( "SELECT max(`menu_order`) FROM $wpdb->posts WHERE post_type = %s", XLWCTY_Common::get_thank_you_page_post_type_slug() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off prepared MAX(menu_order) lookup for a default field value; no WP API equivalent.
 
 			return ( is_numeric( $count ) ) ? ( $count + 1 ) : 0;
 		}

@@ -68,7 +68,7 @@ class XLWCTY_PensoPay {
 
 		$order_id = absint( get_query_var( 'order-received' ) );
 		if ( ! $order_id ) {
-			$order_id = isset( $_GET['order-received'] ) ? absint( wp_unslash( $_GET['order-received'] ) ) : 0;
+			$order_id = isset( $_GET['order-received'] ) ? absint( wp_unslash( $_GET['order-received'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
 		}
 
 		$order_key = filter_input( INPUT_GET, 'key' );
@@ -86,7 +86,7 @@ class XLWCTY_PensoPay {
 			return;
 		}
 
-		$current_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+		$current_uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only compared with strpos() against the target path, never output or stored; sanitizing could alter encoded paths
 		$target_uri  = wp_parse_url( $url, PHP_URL_PATH );
 
 		if ( $target_uri && false !== strpos( $current_uri, $target_uri ) ) {

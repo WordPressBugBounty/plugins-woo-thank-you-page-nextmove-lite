@@ -39,6 +39,8 @@ class XLWCTY_Customer_Information extends XLWCTY_Component {
 			'border_width'         => $this->get_slug() . '_border_width',
 			'border_color'         => $this->get_slug() . '_border_color',
 			'component_bg_color'   => $this->get_slug() . '_component_bg',
+			'hide_desktop'         => $this->get_slug() . '_hide_desktop',
+			'hide_mobile'          => $this->get_slug() . '_hide_mobile',
 		);
 	}
 

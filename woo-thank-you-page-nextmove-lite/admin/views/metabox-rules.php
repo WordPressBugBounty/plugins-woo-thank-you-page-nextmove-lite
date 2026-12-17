@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Variables are scoped to this included admin template.
 
 global $post;
 
@@ -32,8 +33,8 @@ $pro_link = add_query_arg( array(
 <div class="xlwcty-rules-builder woocommerce_options_panel">
 
     <div class="label">
-        <h4><?php _e( 'Rules', 'woo-thank-you-page-nextmove-lite' ); ?></h4>
-        <p class="description"><?php _e( 'Create a set of rules to determine when this Thank You Page  will be displayed.', 'woo-thank-you-page-nextmove-lite' ); ?></p>
+        <h4><?php esc_html_e( 'Rules', 'woo-thank-you-page-nextmove-lite' ); ?></h4>
+        <p class="description"><?php esc_html_e( 'Create a set of rules to determine when this Thank You Page  will be displayed.', 'woo-thank-you-page-nextmove-lite' ); ?></p>
     </div>
 
     <div id="xlwcty-rules-groups">
@@ -50,9 +51,9 @@ $pro_link = add_query_arg( array(
                 <div class="xlwcty-rule-group-container" data-groupid="<?php echo esc_attr( $group_id ); ?>">
                     <div class="xlwcty-rule-group-header">
 						<?php if ( $group_counter == 0 ) : ?>
-                            <h4><?php _e( 'Open this page when these conditions are matched:', 'woo-thank-you-page-nextmove-lite' ); ?></h4>
+                            <h4><?php esc_html_e( 'Open this page when these conditions are matched:', 'woo-thank-you-page-nextmove-lite' ); ?></h4>
 						<?php else : ?>
-                            <h4><?php _e( 'or', 'woo-thank-you-page-nextmove-lite' ); ?></h4>
+                            <h4><?php esc_html_e( 'or', 'woo-thank-you-page-nextmove-lite' ); ?></h4>
 						<?php endif; ?>
                         <a href="#" class="xlwcty-remove-rule-group button"></a>
                     </div>
@@ -92,12 +93,12 @@ $pro_link = add_query_arg( array(
 										'operator'  => $rule['operator'],
 									) );
 									?>
-                                    <td class="loading" colspan="2" style="display:none;"><?php _e( 'Loading...', 'woo-thank-you-page-nextmove-lite' ); ?></td>
+                                    <td class="loading" colspan="2" style="display:none;"><?php esc_html_e( 'Loading...', 'woo-thank-you-page-nextmove-lite' ); ?></td>
                                     <td class="add">
-                                        <a href="javascript:void(0)" class="xlwcty-add-rule button"><?php _e( 'AND', 'woo-thank-you-page-nextmove-lite' ); ?></a>
+                                        <a href="javascript:void(0)" class="xlwcty-add-rule button"><?php esc_html_e( 'AND', 'woo-thank-you-page-nextmove-lite' ); ?></a>
                                     </td>
                                     <td class="remove">
-                                        <a href="javascript:void(0)" class="xlwcty-remove-rule xlwcty-button-remove" title="<?php _e( 'Remove condition', 'woo-thank-you-page-nextmove-lite' ); ?>"></a>
+                                        <a href="javascript:void(0)" class="xlwcty-remove-rule xlwcty-button-remove" title="<?php esc_attr_e( 'Remove condition', 'woo-thank-you-page-nextmove-lite' ); ?>"></a>
                                     </td>
                                 </tr>
 							<?php endforeach; ?>
@@ -109,13 +110,13 @@ $pro_link = add_query_arg( array(
 			<?php endforeach; ?>
         </div>
 
-        <h4 class="rules_or" style="<?php echo( $group_counter > 1 ? 'display:block;' : 'display:none' ); ?>"><?php _e( 'or when these conditions are matched', 'woo-thank-you-page-nextmove-lite' ); ?></h4>
-        <button class="button button-primary xlwcty-add-rule-group" title="<?php _e( 'Add a set of conditions', 'woo-thank-you-page-nextmove-lite' ); ?>"><?php _e( 'OR', 'woo-thank-you-page-nextmove-lite' ); ?></button>
+        <h4 class="rules_or" style="<?php echo( $group_counter > 1 ? 'display:block;' : 'display:none' ); ?>"><?php esc_html_e( 'or when these conditions are matched', 'woo-thank-you-page-nextmove-lite' ); ?></h4>
+        <button class="button button-primary xlwcty-add-rule-group" title="<?php esc_attr_e( 'Add a set of conditions', 'woo-thank-you-page-nextmove-lite' ); ?>"><?php esc_html_e( 'OR', 'woo-thank-you-page-nextmove-lite' ); ?></button>
 		<?php endif; ?>
         <div class="xlwcty_rules_bottom_note">
 			<?php
-			_e( 'Unlock all the rules by switching to ', 'woo-thank-you-page-nextmove-lite' );
-			echo "<a href='" . $pro_link . "' target='_blank'>" . __( 'PRO version', 'woo-thank-you-page-nextmove-lite' ) . '</a>.';
+			esc_html_e( 'Unlock all the rules by switching to ', 'woo-thank-you-page-nextmove-lite' );
+			echo "<a href='" . esc_url( $pro_link ) . "' target='_blank'>" . esc_html__( 'PRO version', 'woo-thank-you-page-nextmove-lite' ) . '</a>.';
 			?>
         </div>
     </div>

@@ -1,12 +1,12 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-$config             = array();
-$config['slug']     = '_xlwcty_specific_product';
-$config['title']    = __( 'Specific Products', 'woo-thank-you-page-nextmove-lite' );
-$config['instance'] = require __DIR__ . '/instance.php';
-$config['fields']   = array(
-	'id'                     => $config['slug'],
+$xlwcty_config             = array();
+$xlwcty_config['slug']     = '_xlwcty_specific_product';
+$xlwcty_config['title']    = __( 'Specific Products', 'woo-thank-you-page-nextmove-lite' );
+$xlwcty_config['instance'] = require __DIR__ . '/instance.php';
+$xlwcty_config['fields']   = array(
+	'id'                     => $xlwcty_config['slug'],
 	'position'               => 70,
 	'xlwcty_accordion_title' => __( 'Specific Products', 'woo-thank-you-page-nextmove-lite' ),
 	'xlwcty_icon'            => 'xlwcty-fa xlwcty-fa-th-list',
@@ -14,6 +14,6 @@ $config['fields']   = array(
 	'fields'                 => array(),
 );
 
-$config['default'] = array();
+$xlwcty_config['default'] = array();
 
-return $config;
+return $xlwcty_config;

@@ -1,4 +1,6 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared XL hooks are public compatibility APIs.
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- Shared XL core intentionally uses the 'xlplugins' text domain.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
@@ -34,7 +36,13 @@ class XL_admin_notifications {
 			'show_only'      => false,
 		);
 
-		self::$all_notifications[ key( $args ) ] = wp_parse_args( $args[ key( $args ) ], $default );
+		$notification = $args[ key( $args ) ];
+		/** Hosts such as Finale still send the old misspelled key, so honour it */
+		if ( is_array( $notification ) && ! isset( $notification['is_dismissible'] ) && isset( $notification['is_dismissable'] ) ) {
+			$notification['is_dismissible'] = (bool) $notification['is_dismissable'];
+		}
+
+		self::$all_notifications[ key( $args ) ] = wp_parse_args( $notification, $default );
 	}
 
 	/**
@@ -44,15 +52,15 @@ class XL_admin_notifications {
 	 */
 	public static function hide_notices() {
 		if ( isset( $_GET['xl-hide-notice'] ) && isset( $_GET['_xl_notice_nonce'] ) ) {
-			if ( ! wp_verify_nonce( $_GET['_xl_notice_nonce'], 'xl_hide_notices_nonce' ) ) {
-				wp_die( __( 'Action failed. Please refresh the page and retry.', 'xlplugins' ) );
+			if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_xl_notice_nonce'] ) ), 'xl_hide_notices_nonce' ) ) {
+				wp_die( esc_html__( 'Action failed. Please refresh the page and retry.', 'xlplugins' ) );
 			}
 
 			if ( ! current_user_can( 'manage_options' ) ) {
-				wp_die( __( 'Cheating huh?', 'xlplugins' ) );
+				wp_die( esc_html__( 'Cheating huh?', 'xlplugins' ) );
 			}
 
-			$hide_notice = sanitize_text_field( $_GET['xl-hide-notice'] );
+			$hide_notice = sanitize_text_field( wp_unslash( $_GET['xl-hide-notice'] ) );
 			self::remove_notice( $hide_notice );
 			do_action( 'xl_hide_' . $hide_notice . '_notice' );
 		}
@@ -64,14 +72,12 @@ class XL_admin_notifications {
 	 * @param string $name
 	 */
 	public static function remove_notice( $name ) {
-		$has_notice_removed = get_option( 'xl_admin_notices' );
-		if ( $has_notice_removed && ! empty( $has_notice_removed ) ) {
+		/** Older code saved array_push()'s return value (an int), so never trust the stored type */
+		$removed = get_option( 'xl_admin_notices', array() );
+		$removed = is_array( $removed ) ? $removed : array();
 
-			$array_to_push = array_push( get_option( 'xl_admin_notices' ), $name );
-			update_option( 'xl_admin_notices', $array_to_push, false );
-		} else {
-			update_option( 'xl_admin_notices', array( $name ), false );
-		}
+		$removed[] = (string) $name;
+		update_option( 'xl_admin_notices', array_values( array_unique( $removed ) ), false );
 	}
 
 	/**
@@ -80,19 +86,24 @@ class XL_admin_notifications {
 	 * @return array
 	 */
 	public static function get_all_removed() {
-		return get_option( 'xl_admin_notices' );
+		$removed = get_option( 'xl_admin_notices', array() );
+
+		return is_array( $removed ) ? $removed : array();
 	}
 
 	/**
 	 * Filter function that will filter pushed notification against the removed ones
+	 * A notice registered with 'is_dismissible' => false always shows.
 	 */
 	public static function filter_before_render() {
-		$clone = self::$all_notifications;
-		//      $get_all_removed = self::get_all_removed();
-		$get_all_removed = '';
+		$clone           = self::$all_notifications;
+		$get_all_removed = self::get_all_removed();
 		if ( ! is_null( self::$all_notifications ) && ! empty( self::$all_notifications ) && ! empty( $get_all_removed ) ) {
 			foreach ( self::$all_notifications as $slug => $notification ) {
-				if ( in_array( $slug, self::get_all_removed() ) ) {
+				if ( isset( $notification['is_dismissible'] ) && false === $notification['is_dismissible'] ) {
+					continue;
+				}
+				if ( in_array( (string) $slug, $get_all_removed, true ) ) {
 					unset( $clone[ $slug ] );
 				}
 			}
@@ -110,7 +121,7 @@ class XL_admin_notifications {
 			foreach ( self::$all_notifications as $slug => $notification ) {
 				?>
 
-                <div id="message" class="notice notice-<?php echo $notification['type']; ?>"><?php echo wp_kses_post( $notification['content'] ); ?></div>
+                <div id="message" class="notice notice-<?php echo esc_attr( $notification['type'] ); ?>"><?php echo wp_kses_post( $notification['content'] ); ?></div>
 				<?php
 			}
 		}

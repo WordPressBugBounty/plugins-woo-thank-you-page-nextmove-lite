@@ -25,10 +25,10 @@ class XLWCTY_Jetpack {
 		if ( $post instanceof WP_Post && $post->post_type === 'xlwcty_thankyou' ) {
 			$parts    = explode( "#contact-form-{$id}", $url );
 			$mail_url = $parts[0];
-			if ( isset( $_GET['wlmdebug'] ) ) {
+			if ( isset( $_GET['wlmdebug'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
 				unset( $_GET['wlmdebug'] );
 			}
-			$url = add_query_arg( $_GET, $mail_url );
+			$url = add_query_arg( $_GET, $mail_url ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, current query args are only carried over to the contact form URL
 			$url .= "#contact-form-{$id}";
 		}
 

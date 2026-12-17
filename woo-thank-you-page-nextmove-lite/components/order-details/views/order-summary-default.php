@@ -1,5 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Variables are scoped to this included render template.
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- Native WooCommerce labels use WooCommerce translations.
 
 // Security: Check if order_data exists before using it
 if ( empty( $order_data ) || ! is_object( $order_data ) || ! method_exists( $order_data, 'has_status' ) ) {
@@ -9,7 +11,7 @@ if ( empty( $order_data ) || ! is_object( $order_data ) || ! method_exists( $ord
 $show_purchase_note    = $order_data->has_status( apply_filters( 'woocommerce_purchase_note_order_statuses', array( 'completed', 'processing' ) ) );
 $show_customer_details = is_user_logged_in() && $order_data->get_user_id() === get_current_user_id();
 ?>
-    <div class="xlwcty_Box xlwcty_order_details_default">
+    <div class="xlwcty_Box xlwcty_order_details_default<?php echo esc_attr( $this->get_visibility_classes() ); ?>">
 		<?php
 		$heading_parsed = $this->data->heading ? XLWCTY_Common::maype_parse_merge_tags( $this->data->heading ) : '';
 		echo $heading_parsed ? '<div class="xlwcty_title">' . wp_kses_post( $heading_parsed ) . '</div>' : '<div class="xlwcty_title">' . esc_html( __( 'Order details', 'woocommerce' ) ) . '</div>';
@@ -18,8 +20,8 @@ $show_customer_details = is_user_logged_in() && $order_data->get_user_id() === g
         <table class="woocommerce-table woocommerce-table--order-details shop_table order_details">
             <thead>
             <tr>
-                <th class="woocommerce-table__product-name product-name"><?php _e( 'Product', 'woocommerce' ); ?></th>
-                <th class="woocommerce-table__product-table product-total"><?php _e( 'Total', 'woocommerce' ); ?></th>
+                <th class="woocommerce-table__product-name product-name"><?php esc_html_e( 'Product', 'woocommerce' ); ?></th>
+                <th class="woocommerce-table__product-table product-total"><?php esc_html_e( 'Total', 'woocommerce' ); ?></th>
             </tr>
             </thead>
             <tbody>
@@ -47,9 +49,9 @@ $show_customer_details = is_user_logged_in() && $order_data->get_user_id() === g
 										<?php
 										$thumbnail = $product ? $product->get_image() : wc_placeholder_img();
 										if ( ! $product_permalink ) {
-											echo $thumbnail;
+											echo $thumbnail; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WC_Product::get_image() returns attribute-escaped <img> HTML from wp_get_attachment_image()/wc_placeholder_img(); printed raw as in WooCommerce core templates (wp_kses_post() would strip srcset/sizes/decoding).
 										} else {
-											printf( '<a href="%s">%s</a>', esc_url( $product_permalink ), $thumbnail );
+											printf( '<a href="%s">%s</a>', esc_url( $product_permalink ), $thumbnail ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WC_Product::get_image() returns attribute-escaped <img> HTML from wp_get_attachment_image()/wc_placeholder_img(); printed raw as in WooCommerce core templates (wp_kses_post() would strip srcset/sizes/decoding).
 										}
 										?>
                                     </td>
@@ -58,8 +60,8 @@ $show_customer_details = is_user_logged_in() && $order_data->get_user_id() === g
 								?>
                                 <td>
 									<?php
-									echo apply_filters( 'woocommerce_order_item_name', $product_permalink ? sprintf( '<a href="%s">%s</a>', $product_permalink, XLWCTY_Compatibility::get_productname_from_item( $order_data, $item ) ) : XLWCTY_Compatibility::get_productname_from_item( $order_data, $item ), $item, $is_visible );
-									echo apply_filters( 'woocommerce_order_item_quantity_html', ' <strong class="product-quantity">' . sprintf( '&times; %s', XLWCTY_Compatibility::get_qty_from_item( $order_data, $item ) ) . '</strong>', $item );
+									echo wp_kses_post( apply_filters( 'woocommerce_order_item_name', $product_permalink ? sprintf( '<a href="%s">%s</a>', $product_permalink, XLWCTY_Compatibility::get_productname_from_item( $order_data, $item ) ) : XLWCTY_Compatibility::get_productname_from_item( $order_data, $item ), $item, $is_visible ) );
+									echo wp_kses_post( apply_filters( 'woocommerce_order_item_quantity_html', ' <strong class="product-quantity">' . sprintf( '&times; %s', XLWCTY_Compatibility::get_qty_from_item( $order_data, $item ) ) . '</strong>', $item ) );
 
 									do_action( 'woocommerce_order_item_meta_start', $item_id, $item, $order_data, false );
 
@@ -76,12 +78,12 @@ $show_customer_details = is_user_logged_in() && $order_data->get_user_id() === g
                         </table>
                     </td>
                     <td class="woocommerce-table__product-total product-total">
-						<?php echo $order_data->get_formatted_line_subtotal( $item ); ?>
+						<?php echo $order_data->get_formatted_line_subtotal( $item ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WC_Order::get_formatted_line_subtotal() returns wc_price() HTML escaped by WooCommerce; printed raw as in WooCommerce core templates (wp_kses_post() would strip <bdi>). ?>
                     </td>
                 </tr>
 				<?php if ( $show_purchase_note && $purchase_note ) : ?>
                     <tr class="woocommerce-table__product-purchase-note product-purchase-note">
-                        <td colspan="3"><?php echo wpautop( do_shortcode( wp_kses_post( $purchase_note ) ) ); ?></td>
+                        <td colspan="3"><?php echo wpautop( do_shortcode( wp_kses_post( $purchase_note ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- purchase note is passed through wp_kses_post() before shortcode expansion, identical to WooCommerce core order-details-item.php. ?></td>
                     </tr>
 				<?php
 				endif;

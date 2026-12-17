@@ -1,4 +1,6 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared XL hooks are public compatibility APIs.
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- Shared XL core intentionally uses the 'xlplugins' text domain.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
@@ -19,7 +21,7 @@ class XL_deactivate {
 	 */
 	public static function init() {
 
-		self::load_all_str();
+		/** Strings are built on first use (load_str()), after the text domain is loaded on init, not when this file loads */
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'xl_core_enqueue_scripts' ) );
 		add_action( 'admin_footer', array( __CLASS__, 'maybe_load_deactivate_options' ) );
 
@@ -33,6 +35,8 @@ class XL_deactivate {
 		// Enqueue only on the plugins page
 		if ( $hook === 'plugins.php' ) {
 			wp_enqueue_style( 'xl-core-css', plugin_dir_url( __FILE__ ) . 'assets/css/xl-core.css', array(), '1.0' );
+			/** RTL sites get assets/css/xl-core-rtl.css instead */
+			wp_style_add_data( 'xl-core-css', 'rtl', 'replace' );
 		}
 	}
 
@@ -84,6 +88,7 @@ class XL_deactivate {
 		if ( $pagenow == 'plugins.php' || ! is_null( XL_dashboard::$currentPage ) ) {
 			global $VARS;
 
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Legacy shared-core view contract.
 			$VARS = array(
 				'slug'    => 'asvbsd',
 				'reasons' => self::deactivate_options(),
@@ -156,7 +161,11 @@ class XL_deactivate {
 	 * @return type
 	 */
 	public static function load_str( $slug ) {
-		return self::$deactivation_str[ $slug ];
+		if ( ! is_array( self::$deactivation_str ) ) {
+			self::load_all_str();
+		}
+
+		return isset( self::$deactivation_str[ $slug ] ) ? self::$deactivation_str[ $slug ] : '';
 	}
 
 	/**
@@ -186,34 +195,44 @@ class XL_deactivate {
 			'info' => substr( $reason_info, 0, 128 ),
 		);
 
+		$plugin_basename = isset( $_POST['plugin_basename'] ) && is_string( $_POST['plugin_basename'] ) ? sanitize_text_field( wp_unslash( $_POST['plugin_basename'] ) ) : '';
+		if ( '' === $plugin_basename ) {
+			wp_send_json_error( 'Missing required data: plugin basename.' );
+			exit();
+		}
+
 		$licenses = XL_addons::get_installed_plugins();
 
 		$version = 'NA';
 		if ( $licenses && count( $licenses ) > 0 ) {
 			foreach ( $licenses as $key => $license ) {
 
-				if ( $key == sanitize_text_field( wp_unslash( $_POST['plugin_basename'] ) ) ) {
+				if ( $key === $plugin_basename ) {
 					$version = $license['Version'];
 				}
 			}
 		}
 
 		$deactivations = array(
-			sanitize_text_field( wp_unslash( $_POST['plugin_basename'] ) ) . '(' . $version . ')' => $reason,
+			$plugin_basename . '(' . $version . ')' => $reason,
 		);
 
-		$license_info = isset( $_REQUEST['licenses'] ) ? json_decode( wp_unslash( $_REQUEST['licenses'] ) ) : '';
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON is decoded and its object structure is validated below.
+		$licenses_json = isset( $_POST['licenses'] ) && is_string( $_POST['licenses'] ) ? wp_unslash( $_POST['licenses'] ) : '';
+		$license_info  = '' !== $licenses_json ? json_decode( $licenses_json ) : null;
+		if ( JSON_ERROR_NONE !== json_last_error() ) {
+			$license_info = null;
+		}
 
 		$licenses_info_pass = array();
 
 		if ( $license_info && is_object( $license_info ) ) {
 
-			if ( property_exists( $license_info, sha1( sanitize_text_field( wp_unslash( $_POST['plugin_basename'] ) ) ) ) ) {
-				$basename           = sha1( sanitize_text_field( wp_unslash( $_POST['plugin_basename'] ) ) );
-				$licenses_info_pass = $license_info->$basename;
-			} elseif ( property_exists( $license_info, sanitize_text_field( wp_unslash( $_POST['plugin_basename'] ) ) ) ) {
-				$basename           = sanitize_text_field( wp_unslash( $_POST['plugin_basename'] ) );
-				$licenses_info_pass = $license_info->$basename;
+			$hashed_basename = sha1( $plugin_basename );
+			if ( property_exists( $license_info, $hashed_basename ) ) {
+				$licenses_info_pass = $license_info->$hashed_basename;
+			} elseif ( property_exists( $license_info, $plugin_basename ) ) {
+				$licenses_info_pass = $license_info->$plugin_basename;
 			}
 		}
 

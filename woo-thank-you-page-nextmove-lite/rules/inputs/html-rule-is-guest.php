@@ -31,7 +31,7 @@ class xlwcty_Input_Html_Rule_Is_Guest {
 
 	public function render( $field, $value = null ) {
 
-		_e( 'This Page will show on guest orders.', 'woo-thank-you-page-nextmove-lite' );
+		esc_html_e( 'This Page will show on guest orders.', 'woo-thank-you-page-nextmove-lite' );
 	}
 
 }

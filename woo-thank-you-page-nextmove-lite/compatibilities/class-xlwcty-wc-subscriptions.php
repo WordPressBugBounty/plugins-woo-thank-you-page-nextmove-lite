@@ -36,15 +36,8 @@ class XLWCTY_Wc_Subscriptions {
 				if ( empty( $removed_items ) || empty( $added_items ) ) {
 					return $final_result;
 				}
-				$table_order_itemmeta        = $wpdb->prefix . 'woocommerce_order_itemmeta';
-				$how_many                    = count( $removed_items );
-				$placeholders                = array_fill( 0, $how_many, '%d' );
-				$format                      = implode( ', ', $placeholders );
-				$query                       = 'SELECT woi.order_item_id, woi.meta_value as product_id FROM `' . $table_order_itemmeta . "` as woi WHERE woi.meta_key = '_product_id' AND woi.order_item_id IN($format)";
-				$results_removed_product_ids = $wpdb->get_results( $wpdb->prepare( $query, $removed_items ), ARRAY_A );
-				$format_added                = implode( ', ', array_fill( 0, count( $added_items ), '%d' ) );
-				$query_added                 = 'SELECT woi.order_item_id, woi.meta_value as product_id FROM `' . $table_order_itemmeta . "` as woi WHERE woi.meta_key = '_product_id' AND woi.order_item_id IN($format_added)";
-				$results_added_product_ids   = $wpdb->get_results( $wpdb->prepare( $query_added, $added_items ), ARRAY_A );
+				$results_removed_product_ids = $wpdb->get_results( $wpdb->prepare( "SELECT woi.order_item_id, woi.meta_value as product_id FROM `{$wpdb->prefix}woocommerce_order_itemmeta` as woi WHERE woi.meta_key = '_product_id' AND woi.order_item_id IN(" . implode( ', ', array_fill( 0, count( $removed_items ), '%d' ) ) . ')', $removed_items ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off lookup of order item meta for this order, no WC API returns it by item ID list
+				$results_added_product_ids   = $wpdb->get_results( $wpdb->prepare( "SELECT woi.order_item_id, woi.meta_value as product_id FROM `{$wpdb->prefix}woocommerce_order_itemmeta` as woi WHERE woi.meta_key = '_product_id' AND woi.order_item_id IN(" . implode( ', ', array_fill( 0, count( $added_items ), '%d' ) ) . ')', $added_items ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off lookup of order item meta for this order, no WC API returns it by item ID list
 				if ( is_array( $results_removed_product_ids ) && count( $results_removed_product_ids ) > 0 ) {
 					$all_itmes_total_removed_price = 0;
 					$all_itmes_total_added_price   = 0;
@@ -55,8 +48,7 @@ class XLWCTY_Wc_Subscriptions {
 							return $final_result;
 						}
 						if ( $product->is_type( 'variable' ) ) {
-							$query        = 'SELECT woi.order_item_id, woi.meta_value as variation_id FROM `' . $table_order_itemmeta . "` as woi WHERE woi.meta_key = '_variation_id' AND woi.order_item_id = %d";
-							$variation_id = $wpdb->get_results( $wpdb->prepare( $query, $value1['order_item_id'] ), ARRAY_A );
+							$variation_id = $wpdb->get_results( $wpdb->prepare( "SELECT woi.order_item_id, woi.meta_value as variation_id FROM `{$wpdb->prefix}woocommerce_order_itemmeta` as woi WHERE woi.meta_key = '_variation_id' AND woi.order_item_id = %d", $value1['order_item_id'] ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off lookup of order item meta for this order, no WC API returns it by item ID list
 							if ( is_array( $variation_id ) && count( $variation_id ) > 0 ) {
 								$variation_id                  = $variation_id[0]['variation_id'];
 								$variable_product              = wc_get_product( $variation_id );
@@ -76,8 +68,7 @@ class XLWCTY_Wc_Subscriptions {
 							return $final_result;
 						}
 						if ( $product->is_type( 'variable' ) ) {
-							$query        = 'SELECT woi.order_item_id, woi.meta_value as variation_id FROM `' . $table_order_itemmeta . "` as woi WHERE woi.meta_key = '_variation_id' AND woi.order_item_id = %d";
-							$variation_id = $wpdb->get_results( $wpdb->prepare( $query, $value1['order_item_id'] ), ARRAY_A );
+							$variation_id = $wpdb->get_results( $wpdb->prepare( "SELECT woi.order_item_id, woi.meta_value as variation_id FROM `{$wpdb->prefix}woocommerce_order_itemmeta` as woi WHERE woi.meta_key = '_variation_id' AND woi.order_item_id = %d", $value1['order_item_id'] ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off lookup of order item meta for this order, no WC API returns it by item ID list
 							if ( is_array( $variation_id ) && count( $variation_id ) > 0 ) {
 								$variation_id                = $variation_id[0]['variation_id'];
 								$variable_product            = wc_get_product( $variation_id );

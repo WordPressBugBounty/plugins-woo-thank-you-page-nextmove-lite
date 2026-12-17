@@ -1,4 +1,6 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared XL hooks are public compatibility APIs.
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- Shared XL core intentionally uses the 'xlplugins' text domain.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
@@ -21,24 +23,37 @@ class XL_process {
 		add_action( 'admin_notices', array( 'XL_admin_notifications', 'render' ) );
 		add_action( 'wp_loaded', array( 'XL_admin_notifications', 'hide_notices' ) );
 		add_action( 'admin_head', array( $this, 'register_in_update_plugin_message' ) );
+		add_action( 'init', array( $this, 'load_textdomain' ) );
+	}
+
+	/**
+	 * Load the xlplugins text domain from WP_LANG_DIR/plugins/ (language packs) and then from this
+	 * core's own languages/ folder. Runs on init, so it no longer depends on a host loading it.
+	 */
+	public function load_textdomain() {
+		$domain = 'xlplugins';
+		$locale = function_exists( 'determine_locale' ) ? determine_locale() : get_locale();
+		$locale = apply_filters( 'plugin_locale', $locale, $domain ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
+		$mofile = $domain . '-' . $locale . '.mo';
+
+		load_textdomain( $domain, WP_LANG_DIR . '/plugins/' . $mofile );
+		load_textdomain( $domain, dirname( dirname( __FILE__ ) ) . '/languages/' . $mofile );
 	}
 
 	public function parse_request_and_process() {
 		//Initiating the license instance to handle submissions  (submission can redirect page two that can cause "header already sent" issue to be arised)
 		// Initiating this to over come that issue
-		if ( isset( $_GET['page'] ) && isset( $_GET['tab'] ) && sanitize_text_field( wp_unslash( $_GET['page'] ) ) === XL_dashboard::get_expected_slug() && sanitize_text_field( wp_unslash( $_GET['tab'] ) ) === 'licenses' ) {
-			XL_licenses::get_instance();
-		}
-
 		if ( isset( $_GET['page'], $_GET['tab'] ) && sanitize_text_field( wp_unslash( $_GET['page'] ) ) === XL_dashboard::get_expected_slug() && sanitize_text_field( wp_unslash( $_GET['tab'] ) ) === 'licenses' ) {
+			XL_licenses::get_instance();
+
 			$ts       = isset( $_GET['ts'] ) ? (int) sanitize_text_field( wp_unslash( $_GET['ts'] ) ) : 0;
 			$response = isset( $_GET['response'] ) ? (int) sanitize_text_field( wp_unslash( $_GET['response'] ) ) : 0;
 			if ( $ts && ( time() - $ts ) < 5 && 1 === $response ) {
 				XL_admin_notifications::add_notification( array(
 					'plugin_license_notif' => array(
 						'type'           => 'success',
-						'is_dismissable' => true,
-						'content'        => sprintf( __( '<p> Plugin successfully deactivated. </p>', 'xlplugins' ) ),
+						'is_dismissible' => true,
+						'content'        => '<p>' . esc_html__( 'Plugin successfully deactivated.', 'xlplugins' ) . '</p>',
 					),
 				) );
 			}
@@ -47,11 +62,11 @@ class XL_process {
 		//Handling Optin
 		if ( isset( $_GET['xl-optin-choice'] ) && isset( $_GET['_xl_optin_nonce'] ) ) {
 			if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_xl_optin_nonce'] ) ), 'xl_optin_nonce' ) ) {
-				wp_die( __( 'Action failed. Please refresh the page and retry.', 'xlplugins' ) );
+				wp_die( esc_html__( 'Action failed. Please refresh the page and retry.', 'xlplugins' ) );
 			}
 
 			if ( ! current_user_can( 'manage_options' ) ) {
-				wp_die( __( 'Cheating huh?', 'xlplugins' ) );
+				wp_die( esc_html__( 'Cheating huh?', 'xlplugins' ) );
 			}
 
 			$optin_choice = sanitize_text_field( wp_unslash( $_GET['xl-optin-choice'] ) );
@@ -78,7 +93,7 @@ class XL_process {
 				XL_admin_notifications::add_notification( array(
 					'support_request_failure' => array(
 						'type'           => 'error',
-						'is_dismissable' => true,
+						'is_dismissible' => true,
 						'content'        => __( '<p> Unable to submit your request.All fields are required. Please ensure that all the fields are filled out.</p>', 'xlplugins' ),
 
 					)
@@ -150,6 +165,10 @@ class XL_process {
 			if ( ! is_wp_error( $response ) && ! empty( $response['body'] ) ) {
 				$upgrade_notice = $this->parse_update_notice( $response['body'], $version, $current_version );
 				set_transient( $transient_name, $upgrade_notice, DAY_IN_SECONDS );
+			} else {
+				/** Cache the failure for an hour, so plugins.php does not wait on the same request every view */
+				$upgrade_notice = '';
+				set_transient( $transient_name, $upgrade_notice, HOUR_IN_SECONDS );
 			}
 		}
 

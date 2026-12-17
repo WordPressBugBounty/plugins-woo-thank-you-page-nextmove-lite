@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML hook name is an external compatibility API.
 
 /**
  * Class XLWCTY_Data
@@ -54,7 +55,7 @@ class XLWCTY_Data {
 			'post_type'        => XLWCTY_Common::get_thank_you_page_post_type_slug(),
 			'post_status'      => 'publish',
 			'nopaging'         => true,
-			'meta_key'         => '_xlwcty_menu_order',
+			'meta_key'         => '_xlwcty_menu_order', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- ordering of a handful of thank-you pages; result cached.
 			'orderby'          => 'meta_value_num',
 			'order'            => 'ASC',
 			'fields'           => 'ids',
@@ -224,7 +225,7 @@ class XLWCTY_Data {
 		}
 
 		if ( 0 === $order_id ) {
-			$order_id = ( isset( $_GET['order_id'] ) && ( $_GET['order_id'] !== '' ) ) ? absint( wp_unslash( $_GET['order_id'] ) ) : 0;
+			$order_id = ( isset( $_GET['order_id'] ) && ( $_GET['order_id'] !== '' ) ) ? absint( wp_unslash( $_GET['order_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only; the order is only shown when the URL key matches the order key.
 		}
 		if ( 0 !== $order_id ) {
 			$this->order_id = $order_id;
@@ -242,7 +243,7 @@ class XLWCTY_Data {
 		}
 
 		if ( 0 === $order_id ) {
-			$order_id = ( isset( $_GET['order_id'] ) && ( $_GET['order_id'] !== '' ) ) ? absint( wp_unslash( $_GET['order_id'] ) ) : 0;
+			$order_id = ( isset( $_GET['order_id'] ) && ( $_GET['order_id'] !== '' ) ) ? absint( wp_unslash( $_GET['order_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only; the order is only shown when the URL key matches the order key.
 		}
 
 		$this->order_id = $order_id;
@@ -278,6 +279,7 @@ class XLWCTY_Data {
 			if ( false !== $transient_data ) {
 				$parseObj = $transient_data;
 			} else {
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $meta_query is built with $wpdb->prepare() above (filterable for extensions); result is cached in XL cache + transient.
 				$get_product_xlwcty_meta = $wpdb->get_results( $meta_query, ARRAY_A );
 				$product_meta            = XLWCTY_Common::get_parsed_query_results_meta( $get_product_xlwcty_meta );
 				$parseObj                = $product_meta;

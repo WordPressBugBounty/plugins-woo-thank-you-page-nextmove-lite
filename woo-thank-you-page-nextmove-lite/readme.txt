@@ -2,8 +2,8 @@
 Contributors: xlplugins, amans2k
 Tags: WooCommerce, WooCommerce Thank You, WooCommerce Thank You Page, Custom Thank You Page, Woo Thank You Page
 Requires at least: 5.0
-Tested up to: 7.1
-Stable tag: 2.25.0
+Tested up to: 7.2
+Stable tag: 2.25.1
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -228,6 +228,14 @@ Yes, you can easily create Thank You Pages in your language. We are also compati
 8. Help/Troubleshoot
 
 == Changelog ==
+
+= 2.25.1 (2026-12-15) =
+* Security: Prevented stored cross-site scripting (XSS) through customer-data merge tags, and improved input sanitization and output escaping across admin screens and components. (#307)
+* Security: Added nonce verification to XL Tools actions and the builder save handler. (#307)
+* Security: Updated the bundled CMB2 library to 2.13.5 to address cross-site scripting (XSS) vulnerabilities. (#307)
+* Improved: WordPress-compatible redirects, date and URL handling, and asset cache invalidation. (#307)
+* Fixed: Customer merge tags in email, telephone and query-string URLs, and corrected JavaScript generation when merge tags are used. (#309)
+* Fixed: Hide on Desktop and Hide on Mobile settings for Customer Details and Order Details components. (#309)
 
 = 2.25.0 (2026-11-25) =
 * Compatible upto WordPress 7.1.5

@@ -28,7 +28,7 @@ class xlwcty_Admin {
         if ( file_exists( WP_PLUGIN_DIR . '/cmb2/init.php' ) && defined( 'CMB2_LOADED' ) ) {
             require_once WP_PLUGIN_DIR . '/cmb2/init.php';
         } else {
-            include_once $this->get_admin_uri() . 'includes/cmb2/init.php';
+            include_once $this->get_admin_uri() . 'includes/vendor/cmb2/init.php';
         }
 
         include_once $this->get_admin_uri() . 'includes/cmb2-addons/switch/switch.php';
@@ -479,7 +479,7 @@ class xlwcty_Admin {
     }
 
     public static function add_metaboxes_newpost() {
-        if ( ! isset( $_GET['post'] ) && empty( $_GET['post'] ) ) {
+        if ( ! isset( $_GET['post'] ) && empty( $_GET['post'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
             add_meta_box( 'xlwcty_new_post', __( 'Getting Started', 'woo-thank-you-page-nextmove-lite' ), array( __CLASS__, 'new_post_metabox' ), XLWCTY_Common::get_thank_you_page_post_type_slug(), 'normal', 'high' );
         }
     }
@@ -497,7 +497,7 @@ class xlwcty_Admin {
 
             <?php
             $custom_pages = get_option( 'xlwcty_custom_thank_you_pages', array() );
-            $post_id      = isset( $_REQUEST['post'] ) ? $_REQUEST['post'] : '';
+            $post_id      = isset( $_REQUEST['post'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['post'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
             $pages        = get_pages();
 
             foreach ( $pages as $page ) {
@@ -520,10 +520,10 @@ class xlwcty_Admin {
     }
 
     public static function available_shortcodes_metabox() {
-        if ( ! isset( $_REQUEST['post'] ) ) {
+        if ( ! isset( $_REQUEST['post'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
             return;
         }
-        $item_id            = $_REQUEST['post'];
+        $item_id            = sanitize_text_field( wp_unslash( $_REQUEST['post'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
         $data               = XLWCTY_Common::get_item_data( $item_id );
         $premium_components = XLWCTY_Common::get_premium_components();
         echo '<div class="xlwcty_tb_content" id="xlwcty_merge_tags_invenotry_bar_help">';
@@ -637,11 +637,11 @@ class xlwcty_Admin {
                         update_option( 'xlwcty_rewrite_flushed_version', XLWCTY_VERSION, false );
                     }
                     ?>
-                    <h1 class="wp-heading-inline"><?php echo __( 'Thank You Pages', 'woo-thank-you-page-nextmove-lite' ); ?></h1>
-                    <a href="<?php echo admin_url( 'post-new.php?post_type=' . XLWCTY_Common::get_thank_you_page_post_type_slug() ); ?>"
-                       class="page-title-action"><?php _e( 'Add New', 'woo-thank-you-page-nextmove-lite' ); ?></a>
-                    <a href="<?php echo admin_url( 'admin.php?page=wc-settings&tab=xl-thank-you&section=settings' ); ?>"
-                       class="page-title-action xlwcty-a-blue"><?php _e( 'Settings', 'woo-thank-you-page-nextmove-lite' ); ?></a>
+                    <h1 class="wp-heading-inline"><?php echo esc_html__( 'Thank You Pages', 'woo-thank-you-page-nextmove-lite' ); ?></h1>
+                    <a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=' . XLWCTY_Common::get_thank_you_page_post_type_slug() ) ); ?>"
+                       class="page-title-action"><?php esc_html_e( 'Add New', 'woo-thank-you-page-nextmove-lite' ); ?></a>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=xl-thank-you&section=settings' ) ); ?>"
+                       class="page-title-action xlwcty-a-blue"><?php esc_html_e( 'Settings', 'woo-thank-you-page-nextmove-lite' ); ?></a>
 
                     <div class="clearfix"></div>
                     <?php XLWCTY_Admin_CMB2_Support::render_trigger_nav(); ?>
@@ -720,7 +720,7 @@ class xlwcty_Admin {
                 </div>
                 <div class="xlwcty-help-half-right xlwcty-debug-wrap">
                     <div id="poststuff" class="wrap">
-                        <h3> <?php _e( 'Troubleshoot Your Page', 'woo-thank-you-page-nextmove-lite' ); ?></h3>
+                        <h3> <?php esc_html_e( 'Troubleshoot Your Page', 'woo-thank-you-page-nextmove-lite' ); ?></h3>
                         <div class="postbox-container">
                             <div class="postbox xlwcty_debug_option">
                                 <div class="inside">
@@ -728,7 +728,7 @@ class xlwcty_Admin {
                                 </div>
                             </div>
                             <div class="accordion-container">
-                                <h3> <?php _e( 'FAQs', 'woo-thank-you-page-nextmove-lite' ); ?></h3>
+                                <h3> <?php esc_html_e( 'FAQs', 'woo-thank-you-page-nextmove-lite' ); ?></h3>
                                 <ul class="outer-border">
                                     <?php
                                     $index = 0;
@@ -796,9 +796,9 @@ class xlwcty_Admin {
 
             if ( XLWCTY_Common::is_load_admin_assets( 'builder' ) ) {
                 wp_enqueue_style( 'xlwcty-swal-css', $this->get_admin_url() . '/assets/css/sweetalert.css', array(), XLWCTY_VERSION );
-                wp_enqueue_script( 'xlwcty-swal-js', $this->get_admin_url() . '/assets/js/sweetalert2.min.js', array(), XLWCTY_VERSION );
+                wp_enqueue_script( 'xlwcty-swal-js', $this->get_admin_url() . '/assets/js/sweetalert2.min.js', array(), XLWCTY_VERSION, false );
             }
-            wp_register_script( 'jquery-masked-input', $this->get_admin_url() . '/assets/js/jquery.maskedinput.min.js', array( 'jquery' ), XLWCTY_VERSION );
+            wp_register_script( 'jquery-masked-input', $this->get_admin_url() . '/assets/js/jquery.maskedinput.min.js', array( 'jquery' ), XLWCTY_VERSION, false );
 
             if ( XLWCTY_Common::is_load_admin_assets( 'single' ) ) {
                 wp_enqueue_script( 'jquery-masked-input' );
@@ -809,7 +809,7 @@ class xlwcty_Admin {
                 'xlwcty-cmb2-conditionals',
                 'wp-util',
             ), XLWCTY_VERSION, true );
-            wp_register_script( 'xlwcty-modal', $this->get_admin_url() . '/assets/js/xlwcty-modal.min.js', array( 'jquery' ), XLWCTY_VERSION );
+            wp_register_script( 'xlwcty-modal', $this->get_admin_url() . '/assets/js/xlwcty-modal.min.js', array( 'jquery' ), XLWCTY_VERSION, false );
             wp_register_style( 'xlwcty-modal', $this->get_admin_url() . '/assets/css/xlwcty-modal.css', array(), XLWCTY_VERSION );
 
             wp_enqueue_script( 'xlwcty-modal' );
@@ -820,7 +820,7 @@ class xlwcty_Admin {
             wp_enqueue_script( 'jquery-ui-droppable' );
             wp_enqueue_script( 'accordion' );
             if ( XLWCTY_Common::is_load_admin_assets( 'builder' ) ) {
-                wp_enqueue_script( 'xlwcty-mCustomScrollbar-js', $this->get_admin_url() . '/assets/js/jquery.mCustomScrollbar.min.js', array(), XLWCTY_VERSION );
+                wp_enqueue_script( 'xlwcty-mCustomScrollbar-js', $this->get_admin_url() . '/assets/js/jquery.mCustomScrollbar.min.js', array(), XLWCTY_VERSION, false );
             }
 
             wp_localize_script( 'xlwcty_admin-js', 'xlwcty_localized_texts', array(
@@ -932,12 +932,12 @@ class xlwcty_Admin {
             $this->xlwcty_admin_head_temp_preview();
             global $template_previews;
             global $template_previews_template;
-            global $template_previews_default;
+            global $xlwcty_template_previews_default;
 
             wp_localize_script( 'xlwcty_admin-js', 'xlwcty_layout_preview', array( $template_previews ) );
             wp_localize_script( 'xlwcty_admin-js', 'xlwcty_layout_preview_template', array( $template_previews_template ) );
 
-            wp_localize_script( 'xlwcty_admin-js', 'xlwcty_layout_preview_default', array( $template_previews_default ) );
+            wp_localize_script( 'xlwcty_admin-js', 'xlwcty_layout_preview_default', array( $xlwcty_template_previews_default ) );
             $g_settings = XLWCTY_Core()->data->get_option();
             global $xlwcty_components_message;
             if ( is_array( $g_settings ) && count( $g_settings ) > 0 ) {
@@ -978,14 +978,14 @@ class xlwcty_Admin {
                 'nonce'   => $xlo_optin_nonce,
             ) );
 
-            echo "<style>#xlo-wrap .xlo-actions .xlo_loader { background: url('" . admin_url( 'images/spinner.gif' ) . "') no-repeat rgba(238, 238, 238, 0.5); }</style>";
+            echo "<style>#xlo-wrap .xlo-actions .xlo_loader { background: url('" . esc_url( admin_url( 'images/spinner.gif' ) ) . "') no-repeat rgba(238, 238, 238, 0.5); }</style>";
         }
     }
 
     public function xlwcty_admin_head_temp_preview() {
         global $template_previews;
         global $template_previews_template;
-        global $template_previews_default;
+        global $xlwcty_template_previews_default;
 
         if ( filter_input( INPUT_GET, 'id' ) == null ) {
             return;
@@ -1006,7 +1006,7 @@ class xlwcty_Admin {
         $template_previews['two_column']['second'] = array();
         $template_previews['two_column']['third']  = array();
         $template_previews['mobile']['first']      = array();
-        $template_previews_default                 = $template_previews;
+        $xlwcty_template_previews_default                 = $template_previews;
         if ( $layout != '' ) {
             $template_data = json_decode( $layout, true );
             if ( $template_data ) {
@@ -1085,11 +1085,11 @@ class xlwcty_Admin {
         $conditional_id           = ( isset( $field->args['attributes']['data-conditional-id'] ) ? ' data-conditional-id="' . esc_attr( $field->args['attributes']['data-conditional-id'] ) . '"' : '' );
         $xlwcty_conditional_value = ( isset( $field->args['attributes']['data-xlwcty-conditional-value'] ) ? 'data-xlwcty-conditional-value="' . esc_attr( $field->args['attributes']['data-xlwcty-conditional-value'] ) . '"' : '' );
         $xlwcty_conditional_id    = ( isset( $field->args['attributes']['data-xlwcty-conditional-id'] ) ? ' data-xlwcty-conditional-id="' . esc_attr( $field->args['attributes']['data-xlwcty-conditional-id'] ) . '"' : '' );
-        $switch                   = '<div ' . $conditional_value . $conditional_id . $xlwcty_conditional_value . $xlwcty_conditional_id . $cmbtypes->concat_attrs( $field->args['attributes'] ) . ' class="cmb2-xlwcty_html" id="' . $field->args['id'] . '">';
+        $switch                   = '<div ' . $conditional_value . $conditional_id . $xlwcty_conditional_value . $xlwcty_conditional_id . $cmbtypes->concat_attrs( $field->args['attributes'] ) . ' class="cmb2-xlwcty_html" id="' . esc_attr( $field->args['id'] ) . '">';
 
         $switch .= ( $field->args['content'] );
         $switch .= '</div>';
-        echo $switch;
+        echo $switch; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attributes escaped above; 'content' is developer-defined field markup (includes <script type="text/html"> templates that wp_kses would strip).
     }
 
     /**
@@ -1162,16 +1162,16 @@ class xlwcty_Admin {
             if ( XLWCTY_Common::is_load_admin_assets( 'builder' ) ) {
                 wp_enqueue_style( 'xlwcty_faicons', plugin_dir_url( XLWCTY_PLUGIN_FILE ) . 'assets/fonts/fa.css', array(), XLWCTY_VERSION );
             }
-            wp_enqueue_style( 'woocommerce_admin_styles', WC()->plugin_url() . '/assets/css/admin.css' );
+            wp_enqueue_style( 'woocommerce_admin_styles', WC()->plugin_url() . '/assets/css/admin.css', array(), XLWCTY_VERSION );
             wp_enqueue_style( 'xlwcty-admin-app', $this->get_admin_url() . '/assets/css/xlwcty-admin-app.css', array(), XLWCTY_VERSION );
             wp_enqueue_style( 'xl-chosen-css', $this->get_admin_url() . '/assets/css/chosen.css', array(), XLWCTY_VERSION );
             wp_enqueue_style( 'xl-confirm-css', $this->get_admin_url() . '/assets/css/jquery-confirm.min.css', array(), XLWCTY_VERSION );
 
-            wp_register_script( 'xl-chosen', $this->get_admin_url() . '/assets/js/chosen/chosen.jquery.min.js', array( 'jquery' ), XLWCTY_VERSION );
-            wp_register_script( 'xl-ajax-chosen', $this->get_admin_url() . '/assets/js/chosen/ajax-chosen.jquery.min.js', array( 'jquery', 'xl-chosen' ), XLWCTY_VERSION );
+            wp_register_script( 'xl-chosen', $this->get_admin_url() . '/assets/js/chosen/chosen.jquery.min.js', array( 'jquery' ), XLWCTY_VERSION, false );
+            wp_register_script( 'xl-ajax-chosen', $this->get_admin_url() . '/assets/js/chosen/ajax-chosen.jquery.min.js', array( 'jquery', 'xl-chosen' ), XLWCTY_VERSION, false );
 
             if ( is_rtl() ) {
-                wp_register_script( 'xl-chosen-rtl', $this->get_admin_url() . '/assets/js/chosen/chosen-rtl.min.js', array(), XLWCTY_VERSION );
+                wp_register_script( 'xl-chosen-rtl', $this->get_admin_url() . '/assets/js/chosen/chosen-rtl.min.js', array(), XLWCTY_VERSION, false );
                 wp_enqueue_script( 'xl-chosen-rtl' );
             }
             wp_enqueue_script( 'xl-ajax-chosen' );
@@ -1181,11 +1181,11 @@ class xlwcty_Admin {
                 'underscore',
                 'backbone',
                 'xl-ajax-chosen',
-            ), XLWCTY_VERSION );
-            wp_enqueue_script( 'xl-confirm-js', $this->get_admin_url() . '/assets/js/jquery-confirm.min.js', array( 'jquery' ), XLWCTY_VERSION );
+            ), XLWCTY_VERSION, false );
+            wp_enqueue_script( 'xl-confirm-js', $this->get_admin_url() . '/assets/js/jquery-confirm.min.js', array( 'jquery' ), XLWCTY_VERSION, false );
 
-            wp_register_script( 'xlwcty-angular-js', $this->get_admin_url() . '/assets/js/angular.min.js', array( 'jquery' ), XLWCTY_VERSION );
-            wp_register_script( 'xlwcty-angular-app-js', $this->get_admin_url() . '/assets/js/angular-app.js', array( 'xlwcty-angular-js' ), XLWCTY_VERSION );
+            wp_register_script( 'xlwcty-angular-js', $this->get_admin_url() . '/assets/js/angular.min.js', array( 'jquery' ), XLWCTY_VERSION, false );
+            wp_register_script( 'xlwcty-angular-app-js', $this->get_admin_url() . '/assets/js/angular-app.js', array( 'xlwcty-angular-js' ), XLWCTY_VERSION, false );
             wp_enqueue_script( 'xlwcty-angular-js' );
             wp_enqueue_script( 'xlwcty-angular-app-js' );
             $data = array(
@@ -1227,14 +1227,14 @@ class xlwcty_Admin {
         if ( $post->post_status !== 'auto-draft' ) {
             ?>
             <div class="misc-pub-section misc-pub-post-status xlwcty_always_show">
-                <?php esc_html_e( 'Status:', 'woo-thank-you-page-nextmove-lite' ); ?> <span id="post-status-display"><?php echo $trigger_status; ?></span>
+                <?php esc_html_e( 'Status:', 'woo-thank-you-page-nextmove-lite' ); ?> <span id="post-status-display"><?php echo esc_html( $trigger_status ); ?></span>
             </div>
             <?php
         }
         if ( $post->post_date ) {
             ?>
             <div class="misc-pub-section curtime misc-pub-curtime xlwcty_always_show">
-                <span id="timestamp"><?php esc_html_e( 'Added on:', 'woo-thank-you-page-nextmove-lite' ); ?> <b><?php echo $publich_date; ?></b></span>
+                <span id="timestamp"><?php esc_html_e( 'Added on:', 'woo-thank-you-page-nextmove-lite' ); ?> <b><?php echo esc_html( $publich_date ); ?></b></span>
             </div>
             <?php
         }
@@ -1266,7 +1266,7 @@ class xlwcty_Admin {
             3  => __( 'Custom field deleted.', 'woo-thank-you-page-nextmove-lite' ),
             4  => sprintf( __( 'Thankyou Pages updated. ', 'woo-thank-you-page-nextmove-lite' ), admin_url( 'admin.php?page=wc-settings&tab=' . XLWCTY_Common::get_wc_settings_tab_slug() . '' ) ),
             /* translators: %s: revision title */
-            5  => isset( $_GET['revision'] ) ? sprintf( __( 'Trigger restored to revision from %s', 'woo-thank-you-page-nextmove-lite' ), wp_post_revision_title( (int) $_GET['revision'], false ) ) : false,
+            5  => isset( $_GET['revision'] ) ? sprintf( __( 'Trigger restored to revision from %s', 'woo-thank-you-page-nextmove-lite' ), wp_post_revision_title( (int) $_GET['revision'], false ) ) : false, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
             6  => sprintf( __( 'Thankyou Pages updated. ', 'woo-thank-you-page-nextmove-lite' ), admin_url( 'admin.php?page=wc-settings&tab=' . XLWCTY_Common::get_wc_settings_tab_slug() . '' ) ),
             7  => sprintf( __( 'Trigger saved. ', 'woo-thank-you-page-nextmove-lite' ), admin_url( 'admin.php?page=wc-settings&tab=' . XLWCTY_Common::get_wc_settings_tab_slug() . '' ) ),
             8  => sprintf( __( 'Thankyou Pages updated. ', 'woo-thank-you-page-nextmove-lite' ), admin_url( 'admin.php?page=wc-settings&tab=' . XLWCTY_Common::get_wc_settings_tab_slug() . '' ) ),
@@ -1466,11 +1466,11 @@ class xlwcty_Admin {
                     <?php foreach ( XLWCTY_Dynamic_Merge_Tags::get_all_tags() as $tag ) : ?>
                         <tr>
                             <td>
-                                <?php echo $tag['name']; ?>
+                                <?php echo esc_html( $tag['name'] ); ?>
                             </td>
                             <td>
                                 <input type="text" style="width: 75%;" onClick="this.select()" readonly
-                                       value='<?php echo '{{' . $tag['tag'] . '}}'; ?>'/>
+                                       value='<?php echo esc_attr( '{{' . $tag['tag'] . '}}' ); ?>'/>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -1515,11 +1515,11 @@ class xlwcty_Admin {
                     <?php foreach ( XLWCTY_Static_Merge_Tags::get_all_tags() as $tag ) : ?>
                         <tr>
                             <td>
-                                <?php echo $tag['name']; ?>
+                                <?php echo esc_html( $tag['name'] ); ?>
                             </td>
                             <td>
                                 <input type="text" style="width: 75%;" onClick="this.select()" readonly
-                                       value='<?php echo '{{' . $tag['tag'] . '}}'; ?>'/>
+                                       value='<?php echo esc_attr( '{{' . $tag['tag'] . '}}' ); ?>'/>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -1558,7 +1558,7 @@ class xlwcty_Admin {
             <div class="xlwcty-builder-button-wrap">
                 <button id="xlwcty-builder-button-primary" class="xlwcty-builder-button button button-primary button-hero xlwcsy_nav_editor">
                     <i class=""></i>
-                    <?php _e( '<span>XL</span> Manage Components', 'woo-thank-you-page-nextmove-lite' ); ?>
+                    <?php echo wp_kses_post( __( '<span>XL</span> Manage Components', 'woo-thank-you-page-nextmove-lite' ) ); ?>
                 </button>
             </div>
             <?php
@@ -1571,11 +1571,11 @@ class xlwcty_Admin {
     }
 
     public function xlwcty_admin_page_builder_render() {
-        if ( ! isset( $_GET['id'] ) ) {
+        if ( ! isset( $_GET['id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
             wp_safe_redirect( 'admin.php?page=wc-settings&tab=' . XLWCTY_Common::get_wc_settings_tab_slug() );
             exit;
         }
-        $builder_post_id = absint( $_GET['id'] );
+        $builder_post_id = absint( $_GET['id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
         if ( ! $builder_post_id || ! current_user_can( 'edit_post', $builder_post_id ) ) {
             wp_safe_redirect( admin_url( 'admin.php?page=wc-settings&tab=' . XLWCTY_Common::get_wc_settings_tab_slug() ) );
             exit;
@@ -1591,7 +1591,7 @@ class xlwcty_Admin {
                 <div class="postbox xlwcty_inner_height">
                     <div class="inside">
                         <div style="display:none" class="xlwcty_freeze_screen"></div>
-                        <?php echo XLWCTY_Admin_Post_Options::xlwcty_builder_html(); ?>
+                        <?php echo XLWCTY_Admin_Post_Options::xlwcty_builder_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup escaped where built in xlwcty_builder_html(); contains Angular ng-* attributes that wp_kses would strip. ?>
                     </div>
                 </div>
             </div>
@@ -1616,7 +1616,7 @@ class xlwcty_Admin {
                                 <div class="xlwcty_below_indication">
                                     <div class="xlwcty_b">
                                         <div class="xlwcty_h"><?php esc_html_e( 'Scroll Down to see all Components', 'woo-thank-you-page-nextmove-lite' ); ?></div>
-                                        <img src="<?php echo plugin_dir_url( XLWCTY_PLUGIN_FILE ) . 'admin/assets/img/scroll-down.gif'; ?>" width="100"/>
+                                        <img src="<?php echo esc_url( plugin_dir_url( XLWCTY_PLUGIN_FILE ) . 'admin/assets/img/scroll-down.gif' ); ?>" width="100"/>
                                     </div>
                                 </div>
                                 <?php
@@ -1626,7 +1626,7 @@ class xlwcty_Admin {
                             <div class="inside">
                                 <div class="xlwcty_metabox_head"><span>1</span> <?php esc_html_e( 'Select Components', 'woo-thank-you-page-nextmove-lite' ); ?></div>
                                 <div class="xlwcty_clear_20"></div>
-                                <?php echo XLWCTY_Admin_Post_Options::xlwcty_button_html(); ?>
+                                <?php echo XLWCTY_Admin_Post_Options::xlwcty_button_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup escaped where built in xlwcty_button_html(). ?>
                             </div>
                         </div>
                     </div>
@@ -1658,7 +1658,7 @@ class xlwcty_Admin {
      */
     public function xlwcty_multiselect( $field, $escaped_value, $object_id, $object_type, $field_type_object ) {
         $field_obj = new CMB2_Type_XLWCTY_MultiSelect( $field_type_object );
-        echo $field_obj->render();
+        echo $field_obj->render(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CMB2 field type render() returns form-control markup escaped by CMB2_Type_Base; wp_kses would strip <select>/<option>.
     }
 
     /**
@@ -1673,7 +1673,7 @@ class xlwcty_Admin {
      */
     public function xlwcty_post_select( $field, $escaped_value, $object_id, $object_type, $field_type_object ) {
         $field_obj = new CMB2_Type_XLWCTY_PostSelect( $field_type_object );
-        echo $field_obj->render();
+        echo $field_obj->render(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CMB2 field type render() returns form-control markup escaped by CMB2_Type_Base; wp_kses would strip <select>/<option>.
     }
 
     public function xlwcty_admin_head() {
@@ -1690,8 +1690,8 @@ class xlwcty_Admin {
     }
 
     public function get_xlwcty_sticky_html() {
-        if ( isset( $_GET['id'] ) ) {
-            $post_id = absint( $_GET['id'] );
+        if ( isset( $_GET['id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
+            $post_id = absint( $_GET['id'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
             if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
                 return;
             }
@@ -1715,12 +1715,12 @@ class xlwcty_Admin {
                 <div class="xlwcty_table">
                     <div class="xlwcty_table_cell">
                         <div class="xlwcty_fl_lt">
-                            <a href="<?php echo admin_url( 'admin.php?page=wc-settings&tab=xl-thank-you' ); ?>" class="button"><i class="dashicons dashicons-arrow-left-alt" style="
+                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=wc-settings&tab=xl-thank-you' ) ); ?>" class="button"><i class="dashicons dashicons-arrow-left-alt" style="
 	margin-top: 2px;
 "></i></a>
                             <?php
                             echo $thank_you_page_title ? '<div class="xlwcty_pagename"><strong>' . esc_html__( 'Now Editing:', 'woo-thank-you-page-nextmove-lite' ) . '</strong> ' . esc_html( $thank_you_page_title ) . '</div>' : '';
-                            echo $mode_html;
+                            echo wp_kses_post( $mode_html );
                             ?>
                         </div>
                         <div class="xlwcty_fl_rt">
@@ -1735,8 +1735,7 @@ class xlwcty_Admin {
                                         <?php
                                         echo "<option value='default'>" . esc_html__( 'Default', 'woo-thank-you-page-nextmove-lite' ) . '</option>';
                                         foreach ( $templates as $key => $val ) {
-                                            $selected_attr = ( $choosed_template == $key ) ? ' selected="selected"' : '';
-                                            echo '<option value="' . esc_attr( $key ) . '"' . $selected_attr . '>' . esc_html( $val ) . '</option>';
+                                            echo '<option value="' . esc_attr( $key ) . '"' . ( ( $choosed_template == $key ) ? ' selected="selected"' : '' ) . '>' . esc_html( $val ) . '</option>';
                                         }
                                         ?>
                                     </select>
@@ -1773,12 +1772,8 @@ class xlwcty_Admin {
                                         $get_chosen_order = get_post_meta( $post_id, '_xlwcty_chosen_order_preview', true );
 
                                         foreach ( $last_order as $key => $val ) {
-                                            $string = '';
-                                            if ( $get_chosen_order == $val['value'] ) {
-                                                $string = 'selected="selected"';
-                                            }
                                             $opt_value = $val['key'] . '||' . $val['value'];
-                                            echo '<option ' . $string . ' value="' . esc_attr( $opt_value ) . '">' . esc_html( $val['label'] ) . '</option>';
+                                            echo '<option ' . ( ( $get_chosen_order == $val['value'] ) ? 'selected="selected"' : '' ) . ' value="' . esc_attr( $opt_value ) . '">' . esc_html( $val['label'] ) . '</option>';
                                         }
                                     }
                                     ?>
@@ -1795,12 +1790,12 @@ class xlwcty_Admin {
                 </div>
             </div>
             <?php
-            echo ob_get_clean();
+            echo ob_get_clean(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buffered markup above escapes every dynamic value at output; contains <form>/<select>/<input> that wp_kses_post would strip.
         }
     }
 
     public function get_xlwcty_loading_screen() {
-        if ( isset( $_GET['id'] ) && absint( $_GET['id'] ) > 0 ) {
+        if ( isset( $_GET['id'] ) && absint( $_GET['id'] ) > 0 ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
             ?>
             <div style="position:fixed;top:0;right:0;bottom:0;left:0;background-color:#fff;z-index:999999;  width: 100vw; height: 100vh;" class="xlwcty_screen_load">
                 <div class="xlwcty_screen_wrap">
@@ -1810,8 +1805,8 @@ class xlwcty_Admin {
                     // Security fix: Sanitize and validate cookie value before use
                     $preview_url = isset( $_COOKIE['xlwcty_preview_data'] ) && $_COOKIE['xlwcty_preview_data'] !== '' ? esc_url( sanitize_text_field( wp_unslash( $_COOKIE['xlwcty_preview_data'] ) ) ) : '';
                     if ( ! empty( $preview_url ) ) { ?>
-                        <div class="xlwcty_load_info"><?php _e( "Your preview will open in new window automatically.<br/>If it doesn't click on Preview button again or allow Pop-ups for your domain.", 'woo-thank-you-page-nextmove-lite' ); ?></div>
-                        <a style="visibility:hidden;" target="_blank" href="<?php echo $preview_url; ?>"></a>
+                        <div class="xlwcty_load_info"><?php echo wp_kses_post( __( "Your preview will open in new window automatically.<br/>If it doesn't click on Preview button again or allow Pop-ups for your domain.", 'woo-thank-you-page-nextmove-lite' ) ); ?></div>
+                        <a style="visibility:hidden;" target="_blank" href="<?php echo esc_url( $preview_url ); ?>"></a>
                     <?php } ?>
                 </div>
             </div>
@@ -1924,7 +1919,7 @@ class xlwcty_Admin {
             'post_type'        => XLWCTY_Common::get_thank_you_page_post_type_slug(),
             'post_status'      => 'publish',
             'nopaging'         => true,
-            'meta_key'         => '_xlwcty_menu_order',
+            'meta_key'         => '_xlwcty_menu_order', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- orders the plugin's own CPT by its menu-order meta, returns 1 id.
             'orderby'          => 'meta_value_num',
             'order'            => 'ASC',
             'fields'           => 'ids',
@@ -1992,9 +1987,9 @@ class xlwcty_Admin {
      * @param $post_id
      */
     public function handle_icl_on_settings_save( $post_id ) {
-        if ( function_exists( 'icl_register_string' ) && isset( $_POST['google_map_error_txt'] ) ) {
+        if ( function_exists( 'icl_register_string' ) && isset( $_POST['google_map_error_txt'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- fires from CMB2::save_fields(), reached only after cmb2_metabox_form() verified the CMB2 box nonce.
 
-            icl_register_string( 'admin_texts_xlwcty_global_settings', 'google_map_error_txt', sanitize_textarea_field( wp_unslash( $_POST['google_map_error_txt'] ) ) );
+            icl_register_string( 'admin_texts_xlwcty_global_settings', 'google_map_error_txt', sanitize_textarea_field( wp_unslash( $_POST['google_map_error_txt'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- see above, CMB2 nonce already verified.
 
         }
     }
@@ -2033,6 +2028,12 @@ class xlwcty_Admin {
 
     public function xlwcty_save_component_screen( $current_screen ) {
         if ( is_object( $current_screen ) && isset( $current_screen->base ) && ( 'toplevel_page_xlwcty_builder' == $current_screen->base ) && isset( $_POST['submit-cmb'] ) ) {
+            /** Same nonce CMB2 checks before saving this box (CMB2::nonce() of `xlwcty_builder_settings`), so we act only when the save itself is allowed */
+            $cmb       = function_exists( 'cmb2_get_metabox' ) ? cmb2_get_metabox( 'xlwcty_builder_settings' ) : false;
+            $nonce_key = $cmb ? $cmb->nonce() : 'nonce_CMB2phpxlwcty_builder_settings';
+            if ( ! isset( $_POST[ $nonce_key ] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ $nonce_key ] ) ), $nonce_key ) ) {
+                return;
+            }
             self::clear_nextmove_cache( absint( filter_input( INPUT_GET, 'id' ) ) );
 
             do_action( 'xlwcty_after_save_component', $_POST );
@@ -2155,8 +2156,8 @@ class xlwcty_Admin {
             return;
         }
 
-        if ( ! wp_verify_nonce( sanitize_text_field( $_GET['_xlplugin_nextmove_lite_update_notice_nonce'] ), 'xlplugin_nextmove_lite_update_notice_nonce' ) ) {
-            wp_die( __( 'Action failed. Please refresh the page and retry.', 'woo-thank-you-page-nextmove-lite' ) );
+        if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_xlplugin_nextmove_lite_update_notice_nonce'] ) ), 'xlplugin_nextmove_lite_update_notice_nonce' ) ) {
+            wp_die( esc_html__( 'Action failed. Please refresh the page and retry.', 'woo-thank-you-page-nextmove-lite' ) );
         }
 
         update_option( 'xlplugin_nextmove_lite_hide_update_notice', 'yes' );
@@ -2166,7 +2167,7 @@ class xlwcty_Admin {
             'tab'  => 'xl-thank-you',
         ), admin_url( 'admin.php' ) );
 
-        wp_redirect( $redirect_link );
+        wp_safe_redirect( $redirect_link );
         exit;
     }
 
@@ -2343,7 +2344,7 @@ class xlwcty_Admin {
             'post_status'      => 'any',
             'fields'           => 'ids',
             'posts_per_page'   => 500,
-            'suppress_filters' => true,
+            'suppress_filters' => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- one-time repair must reach every thank-you page regardless of language/query filters (WPML/Polylang).
             'meta_query'       => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
                 'relation' => 'OR',
                 array(

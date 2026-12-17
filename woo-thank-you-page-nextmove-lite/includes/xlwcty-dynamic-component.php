@@ -27,8 +27,8 @@ final class Xlwcty_Dynamic_Component {
 		$component_class->current_index = $this->current_index;
 		if ( $component_class->is_enable( $component_class->current_index ) ) {
 			ob_start();
-			echo '<div class="xlwcty_wrap xlwcty_shortcode" data-component="' . $multiple_comp[ $this->slug ]['slug'] . '">';
-			echo $component_class->get_view();
+			echo '<div class="xlwcty_wrap xlwcty_shortcode" data-component="' . esc_attr( $multiple_comp[ $this->slug ]['slug'] ) . '">';
+			$component_class->get_view(); // Prints the view itself; it returns nothing.
 			echo '</div>';
 
 			return ob_get_clean();

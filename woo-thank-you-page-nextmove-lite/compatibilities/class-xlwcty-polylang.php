@@ -190,8 +190,8 @@ class XLWCTY_Polylang {
 			}
 		}
 
-		if ( isset( $_GET['lang'] ) ) {
-			$lang_param = sanitize_text_field( wp_unslash( $_GET['lang'] ) );
+		if ( isset( $_GET['lang'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
+			$lang_param = sanitize_text_field( wp_unslash( $_GET['lang'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
 			if ( in_array( $lang_param, $languages, true ) ) {
 				return $lang_param;
 			}

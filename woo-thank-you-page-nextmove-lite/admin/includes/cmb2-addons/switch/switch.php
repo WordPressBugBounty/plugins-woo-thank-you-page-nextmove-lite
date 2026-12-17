@@ -3,6 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 add_action( 'cmb2_render_xlwcty_switch', 'cmb2_render_switch', 10, 5 );
 if ( ! function_exists( 'cmb2_render_switch' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Existing CMB2 callback name retained for compatibility.
 	function cmb2_render_switch( $field, $escaped_value, $object_id, $object_type, $field_type_object ) {
 
 		$switch = '<div class="cmb2-switch">';
@@ -11,13 +12,13 @@ if ( ! function_exists( 'cmb2_render_switch' ) ) {
 		$conditional_id    = ( isset( $field->args['attributes']['data-conditional-id'] ) ? ' data-conditional-id="' . esc_attr( $field->args['attributes']['data-conditional-id'] ) . '"' : '' );
 		$label_on          = ( isset( $field->args['label'] ) ? esc_attr( $field->args['label']['on'] ) : 'On' );
 		$label_off         = ( isset( $field->args['label'] ) ? esc_attr( $field->args['label']['off'] ) : 'Off' );
-		$switch            .= '<input ' . $conditional_value . $conditional_id . ' type="radio" id="' . $field->args['id'] . '1" value="1"  ' . ( $escaped_value == 1 ? 'checked="checked"' : '' ) . ' name="' . esc_attr( $field->args['_name'] ) . '" />
-		<input ' . $conditional_value . $conditional_id . ' type="radio" id="' . $field->args['id'] . '2" value="0" ' . ( ( $escaped_value == '' || $escaped_value == 0 ) ? 'checked="checked"' : '' ) . ' name="' . esc_attr( $field->args['_name'] ) . '" />
-		<label for="' . $field->args['id'] . '1" class="cmb2-enable ' . ( $escaped_value == 1 ? 'selected' : '' ) . '"><span>' . $label_on . '</span></label>
-		<label for="' . $field->args['id'] . '2" class="cmb2-disable ' . ( ( $escaped_value == '' || $escaped_value == 0 ) ? 'selected' : '' ) . '"><span>' . $label_off . '</span></label>';
+		$switch            .= '<input ' . $conditional_value . $conditional_id . ' type="radio" id="' . esc_attr( $field->args['id'] ) . '1" value="1"  ' . ( $escaped_value == 1 ? 'checked="checked"' : '' ) . ' name="' . esc_attr( $field->args['_name'] ) . '" />
+		<input ' . $conditional_value . $conditional_id . ' type="radio" id="' . esc_attr( $field->args['id'] ) . '2" value="0" ' . ( ( $escaped_value == '' || $escaped_value == 0 ) ? 'checked="checked"' : '' ) . ' name="' . esc_attr( $field->args['_name'] ) . '" />
+		<label for="' . esc_attr( $field->args['id'] ) . '1" class="cmb2-enable ' . ( $escaped_value == 1 ? 'selected' : '' ) . '"><span>' . $label_on . '</span></label>
+		<label for="' . esc_attr( $field->args['id'] ) . '2" class="cmb2-disable ' . ( ( $escaped_value == '' || $escaped_value == 0 ) ? 'selected' : '' ) . '"><span>' . $label_off . '</span></label>';
 
 		$switch .= '</div>';
 		$switch .= $field_type_object->_desc( true );
-		echo $switch;
+		echo $switch; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every dynamic part is escaped above where the markup is built; _desc() is CMB2's own escaped description markup.
 	}
 }

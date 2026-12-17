@@ -1,5 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Variables are scoped to this included render template.
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- Native WooCommerce labels use WooCommerce translations.
 
 // Security: Check if order_data exists before using it
 if ( empty( $order_data ) || ! is_object( $order_data ) || ! method_exists( $order_data, 'has_status' ) ) {
@@ -7,7 +9,7 @@ if ( empty( $order_data ) || ! is_object( $order_data ) || ! method_exists( $ord
 }
 
 $show_purchase_note = $order_data->has_status( apply_filters( 'woocommerce_purchase_note_order_statuses', array( 'completed', 'processing' ) ) ); ?>
-    <div class="xlwcty_Box xlwcty_order_details_2_col">
+    <div class="xlwcty_Box xlwcty_order_details_2_col<?php echo esc_attr( $this->get_visibility_classes() ); ?>">
 		<?php
 		$heading_parsed = $this->data->heading ? XLWCTY_Common::maype_parse_merge_tags( $this->data->heading ) : '';
 		echo $heading_parsed ? '<div class="xlwcty_title">' . wp_kses_post( $heading_parsed ) . '</div>' : '<div class="xlwcty_title">' . esc_html( __( 'Order details', 'woocommerce' ) ) . '</div>';
@@ -37,12 +39,12 @@ $show_purchase_note = $order_data->has_status( apply_filters( 'woocommerce_purch
 							<?php
 							$thumbnail = ( $product ) ? $product->get_image( 'woocommerce_gallery_thumbnail' ) : '';
 							if ( ! $product_permalink ) {
-								echo $thumbnail;
+								echo $thumbnail; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WC_Product::get_image() returns attribute-escaped <img> HTML from wp_get_attachment_image()/wc_placeholder_img(); printed raw as in WooCommerce core templates (wp_kses_post() would strip srcset/sizes/decoding).
 							} else {
-								printf( '<a href="%s">%s</a>', esc_url( $product_permalink ), $thumbnail );
+								printf( '<a href="%s">%s</a>', esc_url( $product_permalink ), $thumbnail ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WC_Product::get_image() returns attribute-escaped <img> HTML from wp_get_attachment_image()/wc_placeholder_img(); printed raw as in WooCommerce core templates (wp_kses_post() would strip srcset/sizes/decoding).
 							}
 							?>
-                            <span class="xlwcty_qty"><?php echo XLWCTY_Compatibility::get_qty_from_item( $order_data, $item ); ?></span>
+                            <span class="xlwcty_qty"><?php echo esc_html( XLWCTY_Compatibility::get_qty_from_item( $order_data, $item ) ); ?></span>
                         </div>
 						<?php
 					}
@@ -51,9 +53,9 @@ $show_purchase_note = $order_data->has_status( apply_filters( 'woocommerce_purch
 						<?php
 						$product_permalink = apply_filters( 'woocommerce_order_item_permalink', $is_visible ? $product->get_permalink( $item ) : '', $item, $order_data );
 						if ( $image_enable ) {
-							echo apply_filters( 'woocommerce_order_item_name', $product_permalink ? sprintf( '<a href="%s"><span class="xlwcty_t">%s</span></a>', $product_permalink, XLWCTY_Compatibility::get_productname_from_item( $order_data, $item ) ) : XLWCTY_Compatibility::get_productname_from_item( $order_data, $item ), $item, $is_visible );
+							echo wp_kses_post( apply_filters( 'woocommerce_order_item_name', $product_permalink ? sprintf( '<a href="%s"><span class="xlwcty_t">%s</span></a>', $product_permalink, XLWCTY_Compatibility::get_productname_from_item( $order_data, $item ) ) : XLWCTY_Compatibility::get_productname_from_item( $order_data, $item ), $item, $is_visible ) );
 						} else {
-							echo apply_filters( 'woocommerce_order_item_name', $product_permalink ? sprintf( '<a href="%s"><span class="xlwcty_t">%s <span class="xlwcty_inner_qty">&times; <strong>%s</strong></span></span></a>', $product_permalink, XLWCTY_Compatibility::get_productname_from_item( $order_data, $item ), XLWCTY_Compatibility::get_qty_from_item( $order_data, $item ) ) : XLWCTY_Compatibility::get_productname_from_item( $order_data, $item ) . sprintf( '<span class="xlwcty_inner_qty">&times; <strong>%s</strong></span>', XLWCTY_Compatibility::get_qty_from_item( $order_data, $item ) ), $item, $is_visible );
+							echo wp_kses_post( apply_filters( 'woocommerce_order_item_name', $product_permalink ? sprintf( '<a href="%s"><span class="xlwcty_t">%s <span class="xlwcty_inner_qty">&times; <strong>%s</strong></span></span></a>', $product_permalink, XLWCTY_Compatibility::get_productname_from_item( $order_data, $item ), XLWCTY_Compatibility::get_qty_from_item( $order_data, $item ) ) : XLWCTY_Compatibility::get_productname_from_item( $order_data, $item ) . sprintf( '<span class="xlwcty_inner_qty">&times; <strong>%s</strong></span>', XLWCTY_Compatibility::get_qty_from_item( $order_data, $item ) ), $item, $is_visible ) );
 						}
 
 						echo '<div class="xlwcty_info">';
@@ -69,11 +71,11 @@ $show_purchase_note = $order_data->has_status( apply_filters( 'woocommerce_purch
 						?>
                     </div>
                 </div>
-                <div class="xlwcty_rightDiv"><?php echo $order_data->get_formatted_line_subtotal( $item ); ?></div>
+                <div class="xlwcty_rightDiv"><?php echo $order_data->get_formatted_line_subtotal( $item ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WC_Order::get_formatted_line_subtotal() returns wc_price() HTML escaped by WooCommerce; printed raw as in WooCommerce core templates (wp_kses_post() would strip <bdi>). ?></div>
             </div>
 			<?php if ( $show_purchase_note && $purchase_note ) : ?>
                 <div class="xlwcty_leftDiv xlwcty_clearfix">
-                    <div class="xlwcty_p_name"><?php echo wpautop( do_shortcode( wp_kses_post( $purchase_note ) ) ); ?></div>
+                    <div class="xlwcty_p_name"><?php echo wpautop( do_shortcode( wp_kses_post( $purchase_note ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- purchase note is passed through wp_kses_post() before shortcode expansion, identical to WooCommerce core order-details-item.php. ?></div>
                 </div>
 			<?php
 			endif;

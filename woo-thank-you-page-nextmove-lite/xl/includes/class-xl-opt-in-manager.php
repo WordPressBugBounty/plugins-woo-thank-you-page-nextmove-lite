@@ -1,4 +1,6 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared XL hooks are public compatibility APIs.
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- Shared XL core intentionally uses the 'xlplugins' text domain.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
@@ -47,14 +49,19 @@ class XL_optIn_Manager {
 	public static function Allow_optin() {
 		update_option( 'xlp_is_opted', 'yes', false );
 
-		//try to push data for once
-		$data = self::collect_data();
-
-		//posting data to api
-		XL_API::post_tracking_data( $data );
+		/**
+		 * The first push runs in the background (cron), so the admin who clicked Allow does not wait
+		 * on xlplugins.com. If the event cannot be scheduled, push now as before.
+		 */
+		$scheduled = wp_next_scheduled( 'xl_optin_success_track_scheduled' ) ? true : wp_schedule_single_event( time(), 'xl_optin_success_track_scheduled' );
+		if ( false === $scheduled || is_wp_error( $scheduled ) ) {
+			$data = self::collect_data();
+			XL_API::post_tracking_data( $data );
+		}
 
 		if ( ! wp_next_scheduled( 'xl_new_maybe_track_usage_scheduled' ) ) {
-			wp_schedule_event( current_time( 'timestamp' ), 'weekly_xl', 'xl_new_maybe_track_usage_scheduled' );
+			/** Cron timestamps are UTC: current_time( 'timestamp' ) shifted the first run by the GMT offset */
+			wp_schedule_event( time(), 'weekly_xl', 'xl_new_maybe_track_usage_scheduled' );
 		}
 	}
 
@@ -69,10 +76,39 @@ class XL_optIn_Manager {
 		}
 	}
 
+	/**
+	 * ?xl_optin_refresh=yes clears a "No" choice so the opt-in shows again.
+	 * Only for an admin with a valid nonce, see get_optin_refresh_url().
+	 */
+	/**
+	 * Remove the XL Core cron events. Hosts can call this from their uninstall routine
+	 * when no other XL plugin is left on the site.
+	 */
+	public static function unschedule_events() {
+		wp_clear_scheduled_hook( 'xl_new_maybe_track_usage_scheduled' );
+		wp_clear_scheduled_hook( 'xl_optin_success_track_scheduled' );
+	}
+
 	public static function maybe_clear_optin() {
-		if ( filter_input( INPUT_GET, 'xl_optin_refresh' ) == 'yes' && 'yes' !== get_option( 'xlp_is_opted', 'no' ) ) {
-			self::reset_optin();
+		if ( 'yes' !== filter_input( INPUT_GET, 'xl_optin_refresh' ) || 'yes' === get_option( 'xlp_is_opted', 'no' ) ) {
+			return;
 		}
+
+		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
+		if ( ! current_user_can( 'manage_options' ) || false === wp_verify_nonce( $nonce, 'xl_optin_refresh' ) ) {
+			return;
+		}
+
+		self::reset_optin();
+	}
+
+	/**
+	 * URL that resets the opt-in choice (see maybe_clear_optin()).
+	 *
+	 * @return string
+	 */
+	public static function get_optin_refresh_url() {
+		return wp_nonce_url( add_query_arg( 'xl_optin_refresh', 'yes', admin_url( 'index.php' ) ), 'xl_optin_refresh' );
 	}
 
 	/**
@@ -118,7 +154,12 @@ class XL_optIn_Manager {
 
 			//posting data to api
 			XL_API::post_tracking_data( $data );
+
+			return;
 		}
+
+		/** Not opted in (for example the option was reset without block_optin()): drop the orphan weekly event */
+		wp_clear_scheduled_hook( 'xl_new_maybe_track_usage_scheduled' );
 	}
 
 	/**
@@ -144,7 +185,14 @@ class XL_optIn_Manager {
 		$theme['author_uri'] = $get_theme_info->get( 'AuthorURI' );
 		$ref                 = get_option( 'xl_optin_ref', '' );
 		$sections            = array();
-		if ( class_exists( 'WooCommerce' ) ) {
+		$product_count       = array();
+		$order_count         = array();
+		$currency            = '';
+		$wc_version          = '';
+
+		/** Everything below needs WooCommerce: the weekly cron can still run when WC is off and an XL plugin stays active */
+		$has_wc = class_exists( 'WooCommerce' ) && function_exists( 'WC' );
+		if ( $has_wc ) {
 			$payment_gateways = WC()->payment_gateways->payment_gateways();
 
 			foreach ( $payment_gateways as $gateway_key => $gateway ) {
@@ -152,27 +200,35 @@ class XL_optIn_Manager {
 					$sections[] = esc_html( $gateway_key );
 				}
 			}
-			/* WordPress information. */
-		}
 
-		/** Product Count */
-		$product_count          = array();
-		$product_count_data     = wp_count_posts( 'product' );
-		$product_count['total'] = $product_count_data->publish;
+			/** Product Count */
+			$product_count_data     = wp_count_posts( 'product' );
+			$product_count['total'] = isset( $product_count_data->publish ) ? $product_count_data->publish : 0;
 
-		$product_statuses = get_terms( 'product_type', array(
-			'hide_empty' => 0,
-		) );
-		foreach ( $product_statuses as $product_status ) {
-			$product_count[ $product_status->name ] = $product_status->count;
-		}
+			$product_statuses = get_terms( array(
+				'taxonomy'   => 'product_type',
+				'hide_empty' => false,
+			) );
+			if ( is_array( $product_statuses ) && ! is_wp_error( $product_statuses ) ) {
+				foreach ( $product_statuses as $product_status ) {
+					$product_count[ $product_status->name ] = $product_status->count;
+				}
+			}
 
-		/** Order Count */
-		$order_count      = array();
-		$order_count_data = wp_count_posts( 'shop_order' );
+			/** Order Count */
+			/** wc_orders_count() reads the HPOS orders table when it is the authoritative store, wp_count_posts() does not */
+			$order_count_data = function_exists( 'wc_orders_count' ) ? null : wp_count_posts( 'shop_order' );
 
-		foreach ( wc_get_order_statuses() as $status_slug => $status_name ) {
-			$order_count[ $status_slug ] = $order_count_data->{$status_slug};
+			foreach ( wc_get_order_statuses() as $status_slug => $status_name ) {
+				if ( null === $order_count_data ) {
+					$order_count[ $status_slug ] = (int) wc_orders_count( $status_slug );
+				} else {
+					$order_count[ $status_slug ] = isset( $order_count_data->{$status_slug} ) ? (int) $order_count_data->{$status_slug} : 0;
+				}
+			}
+
+			$currency   = function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : '';
+			$wc_version = ( is_object( $woocommerce ) && isset( $woocommerce->version ) ) ? $woocommerce->version : WC()->version;
 		}
 
 		$base_country = get_option( 'woocommerce_default_country', false );
@@ -190,10 +246,10 @@ class XL_optIn_Manager {
 			'users_count'      => self::get_user_counts(),
 			'locale'           => get_locale(),
 			'country'          => $base_country,
-			'currency'         => get_woocommerce_currency(),
+			'currency'         => $currency,
 			'is_mu'            => is_multisite() ? 'yes' : 'no',
 			'wp'               => get_bloginfo( 'version' ),
-			'wc'               => $woocommerce->version,
+			'wc'               => $wc_version,
 			'php'              => phpversion(),
 			'mysql'            => $wpdb->db_version(),
 			'calc_taxes'       => get_option( 'woocommerce_calc_taxes' ),
@@ -203,7 +259,7 @@ class XL_optIn_Manager {
 			'xlcore_version'   => XL_Common::$current_version,
 			'notification_ref' => $ref,
 			'wc_gateways'      => $sections,
-			'date'             => date( 'd.m.Y H:i:s' ),
+			'date'             => gmdate( 'd.m.Y H:i:s' ),
 		) );
 	}
 
@@ -235,7 +291,7 @@ class XL_optIn_Manager {
 	public static function register_weekly_schedule( $schedules, $interval = null ) {
 		$schedules['weekly_xl'] = array(
 			'interval' => WEEK_IN_SECONDS,
-			'display'  => __( 'Weekly XL' ),
+			'display'  => __( 'Weekly XL', 'xlplugins' ),
 		);
 
 		return $schedules;
@@ -260,9 +316,25 @@ class XL_optIn_Manager {
 			exit;
 		}
 
-		$_POST['domain'] = site_url();
-		$_POST['ip']     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		XL_API::post_optin_data( $_POST );
+		$status = isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : 'no';
+
+		if ( 'yes' !== $status ) {
+			self::block_optin();
+
+			wp_send_json( array(
+				'status' => 'success',
+			) );
+			exit;
+		}
+
+		$data = array(
+			'domain' => site_url(),
+			'ip'     => isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '',
+			'source' => isset( $_POST['source'] ) ? sanitize_text_field( wp_unslash( $_POST['source'] ) ) : '',
+		);
+
+		/** Fire and forget: the reply is not used, and a slow xlplugins.com must not hold the request */
+		XL_API::post_optin_data( $data, false );
 
 		self::Allow_optin();
 
@@ -277,8 +349,13 @@ class XL_optIn_Manager {
 	 */
 	public static function optin_track_usage() {
 
+		/** The push is scheduled at opt-in time, so skip it if the site opted out in between */
+		if ( 'yes' !== get_option( 'xlp_is_opted', 'no' ) ) {
+			return;
+		}
+
 		/** update week day for tracking */
-		$track_week_day = date( 'w' );
+		$track_week_day = gmdate( 'w' );
 		update_option( 'xl_track_day', $track_week_day, false );
 
 		$data = self::collect_data();

@@ -109,12 +109,12 @@ class XLWCTY_Upsell {
 
 	/**
 	 * Assign notice variable to false if not set
-	 * @global boolean $xl_upsells_notice_active
+	 * @global boolean $xlwcty_upsells_notice_active
 	 */
 	public function xl_notice_variable() {
-		global $xl_upsells_notice_active;
-		if ( '' == $xl_upsells_notice_active ) {
-			$xl_upsells_notice_active = false;
+		global $xlwcty_upsells_notice_active;
+		if ( '' == $xlwcty_upsells_notice_active ) {
+			$xlwcty_upsells_notice_active = false;
 		}
 	}
 
@@ -137,9 +137,9 @@ class XLWCTY_Upsell {
 	 * @return void
 	 */
 	public function xl_upsells_notice_html_nextmove() {
-		global $xl_upsells_notice_active;
+		global $xlwcty_upsells_notice_active;
 		$short_slug = 'nextmove';
-		if ( true === $xl_upsells_notice_active ) {
+		if ( true === $xlwcty_upsells_notice_active ) {
 			return;
 		}
 		if ( true === $this->plugin_already_installed( $short_slug ) ) {
@@ -157,8 +157,8 @@ class XLWCTY_Upsell {
 			return;
 		}
 		$this->notice_displayed = true;
-		echo $this->nextmove_notice_html();
-		$xl_upsells_notice_active = true;
+		echo $this->nextmove_notice_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup from external_template()/repo_template(), which escape every dynamic value.
+		$xlwcty_upsells_notice_active = true;
 	}
 
 	public function get_admin_url() {
@@ -171,9 +171,9 @@ class XLWCTY_Upsell {
 	 * @return void
 	 */
 	public function xl_upsells_notice_html_finale() {
-		global $xl_upsells_notice_active;
+		global $xlwcty_upsells_notice_active;
 		$short_slug = 'finale';
-		if ( true === $xl_upsells_notice_active ) {
+		if ( true === $xlwcty_upsells_notice_active ) {
 			return;
 		}
 		if ( true === $this->plugin_already_installed( $short_slug ) ) {
@@ -190,8 +190,8 @@ class XLWCTY_Upsell {
 			return;
 		}
 		$this->notice_displayed = true;
-		echo $this->finale_notice_html();
-		$xl_upsells_notice_active = true;
+		echo $this->finale_notice_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup from external_template()/repo_template(), which escape every dynamic value.
+		$xlwcty_upsells_notice_active = true;
 	}
 
 	/**
@@ -200,9 +200,9 @@ class XLWCTY_Upsell {
 	 * @return void
 	 */
 	public function xl_upsells_notice_html_autonami() {
-		global $xl_upsells_notice_active;
+		global $xlwcty_upsells_notice_active;
 		$short_slug = 'autonami';
-		if ( true === $xl_upsells_notice_active ) {
+		if ( true === $xlwcty_upsells_notice_active ) {
 			return;
 		}
 		if ( true === $this->plugin_already_installed( $short_slug ) ) {
@@ -219,8 +219,8 @@ class XLWCTY_Upsell {
 			return;
 		}
 		$this->notice_displayed = true;
-		echo $this->autonami_notice_html();
-		$xl_upsells_notice_active = true;
+		echo $this->autonami_notice_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup from external_template()/repo_template(), which escape every dynamic value.
+		$xlwcty_upsells_notice_active = true;
 	}
 
 	/**
@@ -230,9 +230,9 @@ class XLWCTY_Upsell {
 	 * @throws Exception
 	 */
 	public function xl_halloween_sale_notice() {
-		global $xl_upsells_notice_active;
+		global $xlwcty_upsells_notice_active;
 		$short_slug = 'halloween_sale_' . $this->year;
-		if ( true === $xl_upsells_notice_active ) {
+		if ( true === $xlwcty_upsells_notice_active ) {
 			return;
 		}
 		if ( true === $this->hide_notice() ) {
@@ -246,8 +246,8 @@ class XLWCTY_Upsell {
 			return;
 		}
 		$this->notice_displayed = true;
-		echo $this->halloween_sale_notice_html();
-		$xl_upsells_notice_active = true;
+		echo $this->halloween_sale_notice_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup from external_template()/repo_template(), which escape every dynamic value.
+		$xlwcty_upsells_notice_active = true;
 	}
 
 	/**
@@ -257,9 +257,9 @@ class XLWCTY_Upsell {
 	 * @throws Exception
 	 */
 	public function xl_pre_black_friday_sale_notice() {
-		global $xl_upsells_notice_active;
+		global $xlwcty_upsells_notice_active;
 		$short_slug = 'pre_black_friday_' . $this->year;
-		if ( true === $xl_upsells_notice_active ) {
+		if ( true === $xlwcty_upsells_notice_active ) {
 			return;
 		}
 		if ( true === $this->hide_notice() ) {
@@ -273,8 +273,8 @@ class XLWCTY_Upsell {
 			return;
 		}
 		$this->notice_displayed = true;
-		echo $this->pre_black_friday_notice_html();
-		$xl_upsells_notice_active = true;
+		echo $this->pre_black_friday_notice_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup from external_template()/repo_template(), which escape every dynamic value.
+		$xlwcty_upsells_notice_active = true;
 	}
 
 	/**
@@ -284,9 +284,9 @@ class XLWCTY_Upsell {
 	 * @throws Exception
 	 */
 	public function xl_bfcm_sale_notice() {
-		global $xl_upsells_notice_active;
+		global $xlwcty_upsells_notice_active;
 		$short_slug = 'bfcm_' . $this->year;
-		if ( true === $xl_upsells_notice_active ) {
+		if ( true === $xlwcty_upsells_notice_active ) {
 			return;
 		}
 		if ( true === $this->hide_notice() ) {
@@ -300,8 +300,8 @@ class XLWCTY_Upsell {
 			return;
 		}
 		$this->notice_displayed = true;
-		echo $this->bfcm_notice_html();
-		$xl_upsells_notice_active = true;
+		echo $this->bfcm_notice_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup from external_template()/repo_template(), which escape every dynamic value.
+		$xlwcty_upsells_notice_active = true;
 	}
 
 	/**
@@ -311,8 +311,8 @@ class XLWCTY_Upsell {
 	 * @throws Exception
 	 */
 	public function xl_christmas_sale_notice() {
-		global $xl_upsells_notice_active;
-		if ( true === $xl_upsells_notice_active ) {
+		global $xlwcty_upsells_notice_active;
+		if ( true === $xlwcty_upsells_notice_active ) {
 			return;
 		}
 		if ( true === $this->hide_notice() ) {
@@ -326,8 +326,8 @@ class XLWCTY_Upsell {
 			return;
 		}
 		$this->notice_displayed = true;
-		echo $this->christmas_notice_html();
-		$xl_upsells_notice_active = true;
+		echo $this->christmas_notice_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup from external_template()/repo_template(), which escape every dynamic value.
+		$xlwcty_upsells_notice_active = true;
 	}
 
 	/**
@@ -480,7 +480,7 @@ class XLWCTY_Upsell {
 			) );
 			exit;
 		}
-		if ( isset( $_POST['notice_displayed_count'] ) && ( '+1' === wp_unslash( $_POST['notice_displayed_count'] ) ) ) {
+		if ( isset( $_POST['notice_displayed_count'] ) && ( '+1' === wp_unslash( $_POST['notice_displayed_count'] ) ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- only strictly compared against the literal '+1', value is never stored or output.
 			$notice_displayed_count = '+1'; // "Later" snooze, handled by dismiss_notice().
 		} elseif ( isset( $_POST['notice_displayed_count'] ) && ( '' != $_POST['notice_displayed_count'] ) ) {
 			$notice_displayed_count = absint( $_POST['notice_displayed_count'] );
@@ -558,25 +558,25 @@ class XLWCTY_Upsell {
                 })(jQuery);
             </script>
 			<?php
-			echo ob_get_clean();
+			echo ob_get_clean(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static inline script captured above, contains no dynamic data.
 		}
 	}
 
 	protected function external_template( $notice_slug, $plugin_name, $plugin_url, $heading, $sub_heading, $image ) {
 		?>
-        <div class="updated" id="xl_notice_type_3" data-offer="yes" data-plugin="<?php echo $notice_slug ?>">
+        <div class="updated" id="xl_notice_type_3" data-offer="yes" data-plugin="<?php echo esc_attr( $notice_slug ) ?>">
             <div class="xl_upsell_area">
                 <div class="upsell_left_abs">
-                    <img width="70" src="<?php echo $image ?>" alt="<?php echo $plugin_name ?>"/>
+                    <img width="70" src="<?php echo esc_url( $image ) ?>" alt="<?php echo esc_attr( $plugin_name ) ?>"/>
                 </div>
                 <div class="upsell_main_abs">
-                    <h3><?php echo $heading ?></h3>
-                    <p><?php echo $sub_heading ?></p>
+                    <h3><?php echo wp_kses_post( $heading ) ?></h3>
+                    <p><?php echo wp_kses_post( $sub_heading ) ?></p>
                 </div>
                 <div class="upsell_right_abs">
 
                     <div id="plugin-filter" class="upsell_xl_plugin_btn">
-                        <a class="button-primary" href="<?php echo $plugin_url; ?>" data-name="<?php echo $plugin_name ?>" target="_blank">Explore this Amazing Offer</a>
+                        <a class="button-primary" href="<?php echo esc_url( $plugin_url ); ?>" data-name="<?php echo esc_attr( $plugin_name ) ?>" target="_blank">Explore this Amazing Offer</a>
                         <span class="dashicons dashicons-calendar"></span>
                         <a class="xl-notice-dismiss" data-mode="later" href="javascript:void(0)">May be later</a>
                         <span class="dashicons dashicons-hidden"></span>
@@ -592,18 +592,18 @@ class XLWCTY_Upsell {
 
 	protected function repo_template( $plugin_slug, $plugin_short_slug, $plugin_name, $plugin_url, $heading, $sub_heading, $image ) {
 		?>
-        <div class="updated" id="xl_notice_type_3" data-plugin="<?php echo $plugin_short_slug ?>" data-plugin-slug="<?php echo $plugin_slug; ?>">
+        <div class="updated" id="xl_notice_type_3" data-plugin="<?php echo esc_attr( $plugin_short_slug ) ?>" data-plugin-slug="<?php echo esc_attr( $plugin_slug ); ?>">
             <div class="xl_upsell_area">
                 <div class="upsell_left_abs">
-                    <img src="<?php echo $image; ?>" alt="<?php echo $plugin_name ?>">
+                    <img src="<?php echo esc_url( $image ); ?>" alt="<?php echo esc_attr( $plugin_name ) ?>">
                 </div>
                 <div class="upsell_main_abs">
-                    <h3><?php echo $heading ?></h3>
-                    <p><?php echo $sub_heading ?></p>
+                    <h3><?php echo wp_kses_post( $heading ) ?></h3>
+                    <p><?php echo wp_kses_post( $sub_heading ) ?></p>
                 </div>
                 <div class="upsell_right_abs">
-                    <div id="plugin-filter" class="upsell_xl_plugin_btn plugin-card plugin-card-<?php echo $plugin_slug; ?>">
-                        <a class="button-primary install-now button" data-slug="<?php echo $plugin_slug; ?>" href="<?php echo $plugin_url; ?>" aria-label="Install <?php echo $plugin_name ?>" data-name="Install <?php echo $plugin_name ?>">Try
+                    <div id="plugin-filter" class="upsell_xl_plugin_btn plugin-card plugin-card-<?php echo esc_attr( $plugin_slug ); ?>">
+                        <a class="button-primary install-now button" data-slug="<?php echo esc_attr( $plugin_slug ); ?>" href="<?php echo esc_url( $plugin_url ); ?>" aria-label="Install <?php echo esc_attr( $plugin_name ) ?>" data-name="Install <?php echo esc_attr( $plugin_name ) ?>">Try
                             Free Version</a>
                         <span class="dashicons dashicons-calendar"></span>
                         <a class="xl-notice-dismiss" data-mode="later" href="javascript:void(0)">May be later</a>

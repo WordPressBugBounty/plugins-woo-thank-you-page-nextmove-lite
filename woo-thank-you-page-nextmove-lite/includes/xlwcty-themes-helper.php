@@ -27,7 +27,7 @@ if ( ! function_exists( 'xlwcty_modify_theme_settings' ) ) {
                         }
                     </style>
 					<?php
-					echo ob_get_clean();
+					echo ob_get_clean(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buffer holds only the hardcoded <style> block above.
 				}
 			}
 

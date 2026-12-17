@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Variables are scoped to this included render template.
 
 $default_zoom = 14;
 if ( isset( $this->data->zoom_level ) ) {
@@ -42,7 +43,7 @@ $is_google_key_exist = $default_settings['google_map_api'];
 			$desc_class = ' class="xlwcty_' . esc_attr( $this->data->desc_alignment ) . '"';
 		}
 		$desc_parsed = $this->data->desc ? apply_filters( 'xlwcty_the_content', $this->data->desc ) : '';
-		echo $desc_parsed ? '<div' . $desc_class . '>' . wp_kses_post( $desc_parsed ) . '</div>' : '';
+		echo $desc_parsed ? '<div' . $desc_class . '>' . wp_kses_post( $desc_parsed ) . '</div>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $desc_class is built above from a literal plus esc_attr(); the content is passed through wp_kses_post().
 		?>
     </div>
 </div>

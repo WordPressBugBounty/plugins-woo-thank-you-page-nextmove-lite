@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Variables are scoped to this included configuration file.
 
 $fields     = array();
 $components = XLWCTY_Components::retrieve_components_fields();

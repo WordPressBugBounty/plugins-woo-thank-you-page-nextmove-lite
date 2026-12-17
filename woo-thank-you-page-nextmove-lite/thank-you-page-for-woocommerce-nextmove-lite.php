@@ -3,7 +3,7 @@
  * Plugin Name: NextMove Lite - Thank You Page for WooCommerce
  * Plugin URI: https://xlplugins.com/woocommerce-thank-you-page-nextmove/
  * Description: The only plugin in WooCommerce that empowers you to build profit-pulling Thank You Pages with plug & play components. It's for store owners who want to get repeat orders on autopilot.
- * Version: 2.25.0
+ * Version: 2.25.1
  * Author: XLPlugins
  * Author URI: https://www.xlplugins.com
  * License: GPLv3 or later
@@ -13,10 +13,9 @@
  * XL: True
  * XLTOOLS: True
  * Requires at least: 5.0
- * Tested up to: 7.1.5
  * Requires PHP: 7.4
  * WC requires at least: 4.4
- * WC tested up to: 11.3.1
+ * WC tested up to: 11.4
  * Requires Plugins: woocommerce
  *
  * NextMove Lite - Thank You Page for WooCommerce is free software.
@@ -168,7 +167,7 @@ if ( ! class_exists( 'XLWCTY_Core' ) ) :
 
 		public function define_plugin_properties() {
 			/** Defining Constants */
-            define( 'XLWCTY_VERSION', '2.25.0' );
+            define( 'XLWCTY_VERSION', '2.25.1' );
 			define( 'XLWCTY_MIN_WC_VERSION', '4.4' );
 			define( 'XLWCTY_NAME', 'NextMove Lite' );
 			define( 'XLWCTY_FULL_NAME', 'NextMove Lite - Thank You Page for WooCommerce' );
@@ -339,6 +338,7 @@ if ( ! class_exists( 'XLWCTY_Core' ) ) :
 		}
 
 		public function xlwcty_init_localization() {
+			// phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- kept so translation files placed in the plugin's /languages folder keep loading.
 			load_plugin_textdomain( 'woo-thank-you-page-nextmove-lite', false, dirname( plugin_basename( __FILE__ ) ) . '/languages/' );
 		}
 
@@ -398,6 +398,7 @@ if ( ! class_exists( 'XLWCTY_Core' ) ) :
 					return false;
 				}
 
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only safe-mode switch for shop managers; skips loading for this request only.
 				if ( isset( $_GET['xlwcty_disable'] ) && sanitize_text_field( wp_unslash( $_GET['xlwcty_disable'] ) ) === 'yes' && is_user_logged_in() && current_user_can( 'manage_woocommerce' ) ) {
 					return false;
 				}

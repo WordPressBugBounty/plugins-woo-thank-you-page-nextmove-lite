@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Variables are scoped to this included render template.
 
 $source          = ( ! empty( $this->data->img_source ) ) ? $this->data->img_source : '';
 $full_image_link = ( $this->data->img_link ) ? $this->data->img_link : '';
@@ -18,11 +19,11 @@ if ( $source != '' ) {
 				$desc_class = ' class="xlwcty_' . esc_attr( $this->data->desc_alignment ) . '"';
 			}
 			$desc_parsed = $this->data->desc ? apply_filters( 'xlwcty_the_content', $this->data->desc ) : '';
-			echo $desc_parsed ? '<div' . $desc_class . '>' . wp_kses_post( $desc_parsed ) . '</div>' : '';
+			echo $desc_parsed ? '<div' . $desc_class . '>' . wp_kses_post( $desc_parsed ) . '</div>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $desc_class is built above from a literal plus esc_attr(); the content is passed through wp_kses_post().
 			?>
             <div class="xlwcty_imgBox_w xlwcty_clearfix">
 				<?php
-				$img_link_parsed = XLWCTY_Common::maype_parse_merge_tags( $full_image_link );
+				$img_link_parsed = XLWCTY_Common::maype_parse_merge_tags_in_url( $full_image_link );
 				if ( ! empty( $img_link_parsed ) ) {
 					printf( "<p class='xlwcty_center'><a href='%s' class='xlwcty_content_block_image_link'><img src='%s' class='xlwcty_content_block_image' alt=''/></a></p>", esc_url( $img_link_parsed ), esc_url( $source ) );
 				} else {
@@ -38,7 +39,7 @@ if ( $source != '' ) {
                 <div class="xlwcty_clear_20"></div>
                 <div class="xlwcty_clearfix xlwcty_center">
 					<?php
-					$btn_link_parsed = XLWCTY_Common::maype_parse_merge_tags( $btn_link );
+					$btn_link_parsed = XLWCTY_Common::maype_parse_merge_tags_in_url( $btn_link );
 					$btn_text_parsed = XLWCTY_Common::maype_parse_merge_tags( $this->data->btn_text );
 					?>
                     <a<?php echo $btn_link_parsed ? ' href="' . esc_url( $btn_link_parsed ) . '"' : ''; ?> class="xlwcty_btn">

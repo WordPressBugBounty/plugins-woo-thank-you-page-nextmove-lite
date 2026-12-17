@@ -1,5 +1,6 @@
 <?php
 
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared XL hooks are public compatibility APIs.
 /**
  * API handler for xl
  * @package XLCore
@@ -18,7 +19,8 @@ if ( ! class_exists( 'XL_API' ) ) :
 
 		public static $xl_api_url = 'https://xlplugins.com/';
 		// Verify TLS certificates on all vendor API calls (prevents MITM of opt-in /
-		// system-info / licensing traffic). Overridable via the xl_api_sslverify filter.
+		// system-info / licensing traffic). There is no dedicated filter for this: code can still
+		// change the 'sslverify' request arg through the xl_api_call_request_agrs filter.
 		public static $is_ssl = true;
 
 		/**
@@ -38,7 +40,7 @@ if ( ! class_exists( 'XL_API' ) ) :
 			$api_params = self::get_api_args( array(
 				'edd_action' => 'get_xl_plugins',
 				'attrs'      => array(
-					'meta_query' => array(
+					'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- argument of a remote API request to xlplugins.com, not a local query.
 						array(
 							'key'     => 'is_visible_in_dashboard',
 							'value'   => 'yes',
@@ -82,21 +84,26 @@ if ( ! class_exists( 'XL_API' ) ) :
 		 * @return type
 		 */
 		public static function get_xl_addon( $get_addon ) {
-			$xl_modules = get_transient( 'xl_get_modules' );
+			$xl_modules   = get_transient( 'xl_get_modules' );
+			$addon_object = false;
+
+			if ( ! is_object( $xl_modules ) || empty( $xl_modules->data ) || ! is_iterable( $xl_modules->data ) ) {
+				return false;
+			}
 
 			foreach ( $xl_modules->data as $plugin ) {
 				$plugin_as_array = (array) $plugin;
 				$current         = key( $plugin_as_array );
 
-				if ( $plugin->$current->plugin_basename !== $get_addon ) {
+				if ( null === $current || ! isset( $plugin->$current->plugin_basename ) || $plugin->$current->plugin_basename !== $get_addon ) {
 					continue;
-				} else {
-					$addon_object = new XL_addon( $plugin );
-					break;
 				}
+
+				$addon_object = new XL_addon( $plugin );
+				break;
 			}
 
-			return ( $addon_object ) ? $addon_object : false;
+			return $addon_object;
 		}
 
 		/**
@@ -257,7 +264,15 @@ if ( ! class_exists( 'XL_API' ) ) :
 			return true;
 		}
 
-		public static function post_optin_data( $data ) {
+		/**
+		 * Send the opt-in ping.
+		 *
+		 * @param array $data     Data to send.
+		 * @param bool  $blocking Optional. Pass false to send without waiting for the reply. Default true.
+		 *
+		 * @return array|WP_Error|void
+		 */
+		public static function post_optin_data( $data, $blocking = true ) {
 
 			if ( empty( $data ) ) {
 				return;
@@ -268,7 +283,8 @@ if ( ! class_exists( 'XL_API' ) ) :
 				'data'       => $data,
 			) );
 			$request_args = self::get_request_args( array(
-				'timeout'   => 30,
+				'timeout'   => $blocking ? 30 : 5,
+				'blocking'  => (bool) $blocking,
 				'sslverify' => self::$is_ssl,
 				'body'      => urlencode_deep( $api_params ),
 			) );

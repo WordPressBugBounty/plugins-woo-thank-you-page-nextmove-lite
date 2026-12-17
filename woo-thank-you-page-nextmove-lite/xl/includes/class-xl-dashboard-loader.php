@@ -1,4 +1,6 @@
 <?php
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared XL hooks are public compatibility APIs.
+// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- Shared XL core intentionally uses the 'xlplugins' text domain.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
@@ -31,15 +33,64 @@ class XL_dashboard {
 		//do_action
 		do_action( 'xl_before_dashboard_page' );
 
-		$model = apply_filters( 'xl_tabs_modal_' . self::$selected, array() );
+		/** Security: $selected can come from the request (?tab=) or be set by other code, so re-validate it right before use */
+		self::$selected = self::sanitize_tab( self::$selected );
+
+		$model     = apply_filters( 'xl_tabs_modal_' . self::$selected, array() );
+		$view_file = self::get_tab_view_file( self::$selected );
 		?>
         <div class="wrap">
             <div class="icon32" id="icon-themes"><br></div>
-            <div class="xl_dashboard_tab_content" id="<?php echo self::$selected; ?>">
-				<?php include_once self::$loader_url . 'views/xl-tabs-' . self::$selected . '.phtml'; ?>
+            <div class="xl_dashboard_tab_content" id="<?php echo esc_attr( self::$selected ); ?>">
+				<?php
+				if ( '' !== $view_file ) {
+					include_once $view_file;
+				}
+				?>
             </div>
         </div>
 		<?php
+	}
+
+	/**
+	 * Normalize a dashboard tab slug to lowercase letters, digits, dashes and underscores.
+	 * This removes path separators and dots, so a tab value can never point outside the views folder.
+	 *
+	 * @param mixed $tab Raw tab value.
+	 *
+	 * @return string
+	 */
+	public static function sanitize_tab( $tab ) {
+		if ( ! is_string( $tab ) ) {
+			return 'plugins';
+		}
+
+		$tab = sanitize_key( $tab );
+
+		return ( '' === $tab ) ? 'plugins' : $tab;
+	}
+
+	/**
+	 * Absolute path of the view file for a tab, only when that file really exists inside xl/views/.
+	 *
+	 * @param string $tab Sanitized tab slug.
+	 *
+	 * @return string Empty string when there is no matching view.
+	 */
+	public static function get_tab_view_file( $tab ) {
+		$views_dir = realpath( self::$loader_url . 'views' );
+		if ( false === $views_dir ) {
+			return '';
+		}
+
+		$file      = $views_dir . DIRECTORY_SEPARATOR . 'xl-tabs-' . self::sanitize_tab( $tab ) . '.phtml';
+		$real_file = realpath( $file );
+
+		if ( false === $real_file || ! is_file( $real_file ) || 0 !== strpos( $real_file, $views_dir . DIRECTORY_SEPARATOR ) ) {
+			return '';
+		}
+
+		return $real_file;
 	}
 
 	/**
@@ -50,14 +101,30 @@ class XL_dashboard {
 		global $xl_ultimate_latest_core;
 
 		self::$loader_url = $xl_ultimate_latest_core['plugin_path'] . '/xl/';
-		$selected         = ( isset( $_GET['tab'] ) ? $_GET['tab'] : 'plugins' );
+
+		$allowed_tabs = array( 'plugins', 'licenses', 'support', 'tools' );
+		$selected     = isset( $_GET['tab'] ) ? self::sanitize_tab( wp_unslash( $_GET['tab'] ) ) : 'plugins'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_tab() applies sanitize_key(), followed by an allowlist; read-only tab switch.
+		if ( ! in_array( $selected, $allowed_tabs, true ) ) {
+			$selected = 'plugins';
+		}
 
 		self::$selected = $selected;
 
 		/**
-		 * Function to trigger error message at WordPress plugins page when we have update but license invalid
+		 * The license form and the deactivate link are handled while XL_licenses is built, so build it
+		 * here (same time as before) for those requests only. The form can post to admin.php?page=... with no tab.
 		 */
-		self::add_notice_unlicensed_product();
+		$license_action = isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- routing only, XL_licenses verifies the nonce.
+		if ( in_array( $license_action, array( 'xl_activate-products', 'xl_deactivate-product' ), true ) ) {
+			XL_licenses::get_instance();
+		}
+
+		/**
+		 * Function to trigger error message at WordPress plugins page when we have update but license invalid
+		 * Only the plugins and updates screens show it, so XL_licenses is not loaded on every admin request.
+		 */
+		add_action( 'load-plugins.php', array( __CLASS__, 'add_notice_unlicensed_product' ) );
+		add_action( 'load-update-core.php', array( __CLASS__, 'add_notice_unlicensed_product' ) );
 	}
 
 	/**
@@ -235,7 +302,7 @@ class XL_dashboard {
 	 * @return type
 	 */
 	public static function get_current_license_management() {
-		return admin_url( 'admin.php?page=' . self::$currentPage . '&tab=license' );
+		return admin_url( 'admin.php?page=' . self::$currentPage . '&tab=licenses' );
 	}
 
 	/**
@@ -243,441 +310,8 @@ class XL_dashboard {
 	 * Enqueues `updates` handle script,  core script that is responsible for plugin updates
 	 */
 	public static function xl_dashboard_scripts() {
-		?>
-        <style type="text/css">
-
-            /* product grid */
-            .xl_plugins_wrap .filter-links.filter-primary {
-                border-right: 2px solid #e5e5e5;
-            }
-
-            .xl_plugins_wrap .wp-filter {
-                margin-bottom: 0;
-            }
-
-            .xl_plugins_wrap .filter-links li {
-                border-bottom: 4px solid white;
-            }
-
-            .xl_plugins_wrap .filter-links li a.current {
-                border-bottom: 4px solid #fff;
-            }
-
-            .xl_plugins_wrap .filter-links li.current {
-                border-bottom-color: #666666;
-            }
-
-            .xl_plugins_wrap .xl_dashboard_tab_content {
-                float: left;
-                width: 54%;
-            }
-
-            .xl_plugins_wrap .xl_dashboard_license_content {
-                float: left;
-                width: 74%;
-            }
-
-            .xl_plugins_wrap .xl_dashboard_tab_content .xl_core_tools {
-                width: 100% !important;
-                background: #fff;
-            }
-
-            .xl_plugins_wrap .xl_dashboard_tab_content .xl_core_tools h2 {
-                margin-top: 0;
-            }
-
-            .xl_plugins_wrap .xl_plugins_status {
-                font-style: italic;
-            }
-
-            .xl_plugins_wrap .xl_plugins_features_div {
-            }
-
-            .xl_plugins_wrap div#col-container.about-wrap {
-                max-width: 100%;
-                margin: 30px 20px 0 0;
-                width: auto;
-                margin-right: 0;
-                clear: both;
-
-            }
-
-            .xl_plugins_wrap div#col-container.about-wrap .col-wrap {
-                float: left;
-            }
-
-            .xl_dashboard_tab_content .xl_plugins_wrap .xl-area-right {
-                float: right;
-                width: 44%;
-                margin: 0;
-            }
-
-            .xl_dashboard_tab_content#licenses .xl_plugins_wrap .xl-area-right {
-                width: 24%;
-            }
-
-            .xl_plugins_wrap .xl-area-right table {
-                padding: 15px;
-            }
-
-            .xl_plugins_wrap .xl-area-right table th, .xl_plugins_wrap .xl-area-right table td {
-                vertical-align: middle;
-                padding: 15px 0;
-            }
-
-            .xl_plugins_wrap .xl-area-right table td {
-                text-align: right;
-            }
-
-            .xl_plugins_wrap .xl_plugins_features {
-                margin-left: -10px;
-                margin-right: -10px;
-            }
-
-            .xl_plugins_wrap .xl_plugins_features .xl_plugins_half_col {
-                width: 100%;
-                margin: 4px 0;
-                padding-left: 30px;
-                padding-right: 10px;
-                -webkit-box-sizing: border-box;
-                -moz-box-sizing: border-box;
-                box-sizing: border-box;
-            }
-
-            .xl_plugins_wrap .xl_plugins_features .xl_plugins_half_col:before {
-                margin-left: -20px;
-                content: "\f147";
-                font: 400 20px/.5 dashicons;
-                speak: none;
-                display: inline-block;
-                padding: 0;
-                top: 4px;
-                left: -2px;
-                position: relative;
-                vertical-align: top;
-                -webkit-font-smoothing: antialiased;
-                -moz-osx-font-smoothing: grayscale;
-                text-decoration: none !important;
-                color: #444;
-            }
-
-            @media screen and (min-width: 481px) {
-                .xl_plugins_wrap .xl_plugins_features .xl_plugins_half_col {
-                    width: 50%;
-                    float: left;
-                }
-
-                .xl_plugins_wrap .xl_plugins_features .xl_plugins_half_col:nth-child(2n) {
-                    text-align: right;
-                }
-
-                .xl_plugins_wrap .xl_plugins_features .xl_plugins_half_col:nth-child(2n+1) {
-                    clear: both;
-                }
-            }
-
-            .xl_plugins_wrap .xl_plugins_status_div {
-                padding-top: 8px;
-                padding-bottom: 8px;
-                border-color: rgba(221, 221, 221, 0.4);
-                background: #fff;
-            }
-
-            .xl_plugins_wrap .xl_plugins_status_div .xl_plugins_status {
-                margin: 0;
-            }
-
-            .xl_plugins_wrap .button-primary.xl_plugins_renew_btn {
-                min-width: 120px;
-                text-align: center;
-            }
-
-            .xl_plugins_wrap .button-primary.xl_plugins_renew_btn:before {
-                content: "\f321";
-                font: 400 20px/.5 dashicons;
-                speak: none;
-                display: inline-block;
-                padding: 0;
-                top: 4px;
-                left: -2px;
-                position: relative;
-                vertical-align: top;
-                -webkit-font-smoothing: antialiased;
-                -moz-osx-font-smoothing: grayscale;
-                text-decoration: none !important;
-                color: #fff;
-            }
-
-            .xl_plugins_wrap .button-primary.xl_plugins_buy_btn {
-                min-width: 120px;
-                text-align: center;
-            }
-
-            .xl_plugins_wrap .button-primary.xl_plugins_buy_btn:before {
-                content: "\f174";
-                font: 400 20px/.5 dashicons;
-                speak: none;
-                display: inline-block;
-                padding: 0;
-                top: 4px;
-                left: -2px;
-                position: relative;
-                vertical-align: top;
-                -webkit-font-smoothing: antialiased;
-                -moz-osx-font-smoothing: grayscale;
-                text-decoration: none !important;
-                color: #fff;
-            }
-
-            .xl_plugins_wrap .plugin-card-bottom.xl_plugins_features_links_div {
-                background: #fff;
-            }
-
-            .xl_plugins_wrap .plugin-card-bottom.xl_plugins_features_links_div .xl_plugins_features_links ul {
-                margin: 0;
-            }
-
-            .xl_plugins_wrap .xl_plugins_deactivate_add.xl_plugins_features_links {
-                padding-right: 125px;
-                display: block;
-                position: relative;
-            }
-
-            .xl_plugins_wrap .xl_plugins_deactivate_add.xl_plugins_features_links .xl_plugins_deactivate {
-                color: #a00000;
-                display: inline-block;
-                line-height: 26px;
-            }
-
-            .clearfix:after, .clearfix:before {
-                display: table;
-                content: '';
-            }
-
-            .clearfix:after {
-                clear: both;
-            }
-
-            .xl_plugins_wrap ul.xl_plugins_options {
-                display: inline-block;
-                line-height: 26px;
-                float: right;
-                position: absolute;
-                z-index: 1;
-                right: 0;
-            }
-
-            .xl_plugins_wrap ul.xl_plugins_options li {
-                display: inline-block;
-                margin: 0;
-            }
-
-            .xl_plugins_wrap .js_filters li a:focus {
-                box-shadow: none;
-                -webkit-box-shadow: none;
-                color: #23282d;
-            }
-
-            #licenses .column-product_status, .index_page_woothemes-helper-network .column-product_status {
-                width: 350px;
-            }
-
-            #licenses .below_input_message {
-                color: #9E0B0F;
-                padding-left: 1px;
-            }
-
-            #licenses .below_input_message a {
-                text-decoration: underline;
-            }
-
-            .xl-updater-plugin-upgrade-notice {
-                font-weight: 400;
-                color: #fff;
-                background: #d54d21;
-                padding: 1em;
-                margin: 9px 0;
-            }
-
-            .xl-updater-plugin-upgrade-notice:before {
-                content: "\f348";
-                display: inline-block;
-                font: 400 18px/1 dashicons;
-                speak: none;
-                margin: 0 8px 0 -2px;
-                -webkit-font-smoothing: antialiased;
-                -moz-osx-font-smoothing: grayscale;
-                vertical-align: top;
-            }
-
-            #support-request label:not(.radio) {
-                display: block;
-                font-weight: 600;
-                font-size: 14px;
-                line-height: 1.3;
-            }
-
-            #pdf-system-status {
-                overflow: hidden;
-            }
-
-            #pdf-system-status p {
-                clear: left;
-            }
-
-            #pdf-system-status span.details, #support-request span.details {
-                font-size: 95%;
-                color: #444;
-                margin-top: 7px;
-                display: inline-block;
-                clear: left;
-            }
-
-            #pdf-system-status span.details.path, #support-request span.details.path {
-                padding: 2px;
-                background: #f2f2f2;
-            }
-
-            #support-request input:not([type="radio"]), #support-request select {
-                width: 20em;
-                max-width: 350px;
-                width: 100%;
-            }
-
-            #support-request input[type="submit"] {
-                width: auto;
-            }
-
-            #support-request textarea {
-                width: 65%;
-                height: 150px;
-            }
-
-            #support-request input, #support-request textarea {
-                padding: 5px 4px;
-            }
-
-            #support-request #support-request-button {
-                padding: 0 8px;
-            }
-
-            #support-request .gfspinner {
-                vertical-align: middle;
-                margin-left: 5px;
-            }
-
-            #support-request textarea {
-                max-width: 350px;
-                width: 100%;
-                /*                border: 1px solid #999;
-								color: #444;*/
-            }
-
-            #support-request :disabled, #support-request textarea:disabled {
-                color: #CCC;
-                border: 1px solid #CCC;
-            }
-
-            #support-request input.error, #support-request textarea.error, #support-request select.error {
-                color: #d10b0b;
-                border: 1px solid #d10b0b;
-            }
-
-            #support-request .form-table .radioBtns span {
-
-                margin-right: 10px;
-                display: inline-block;
-            }
-
-            #support-request .fa-times-circle {
-                vertical-align: middle;
-            }
-
-            .icon-spinner {
-                font-size: 18px;
-                margin-left: 5px;
-            }
-
-            #support-request span.msg {
-                margin-left: 5px;
-                color: #008000;
-            }
-
-            #support-request span.error {
-                margin-left: 5px;
-                color: #d10b0b;
-            }
-
-            #lv_pointer_target {
-                float: right;
-                background: #0e3f7a;
-                color: #fff;
-                border: none;
-                position: relative;
-                top: -6px;
-            }
-
-            #lv_pointer_target:focus {
-                border: none;
-                -webkit-box-shadow: none;
-                box-shadow: none;
-
-            }
-
-            .xl_plugins_wrap .filter-links li > a:focus {
-                -webkit-box-shadow: none;
-                box-shadow: none;
-                -moz-box-shadow: none;
-            }
-
-            @media (max-width: 1023px) {
-
-                #support-request .form-table .radioBtns span {
-                    display: block;
-                    margin-bottom: 4px;
-                }
-            }
-
-            @media screen and (max-width: 782px) {
-                .xl_plugins_wrap .xl_dashboard_tab_content {
-                    float: none;
-                }
-
-                .xl_plugins_wrap div#col-container.about-wrap {
-                    margin-right: 0;
-                }
-
-                .xl_plugins_wrap div#col-container.about-wrap .xl-area-right {
-                    float: none;
-                    margin-right: 0;
-                    width: 280px;
-                    margin-left: 0;
-                    margin: auto;
-                }
-
-                .xl_plugins_wrap div#col-container.about-wrap .col-wrap {
-                    float: none;
-                }
-
-                #support-request .form-table input[type="radio"] {
-                    height: 16px;
-                    width: 16px;
-                }
-            }
-
-            .xl_core_tools .xl_download_files_label {
-                display: inline-block;
-                padding-left: 10px;
-                vertical-align: -webkit-baseline-middle;
-            }
-
-            .xl_core_tools .xl_download_buttons {
-                display: inline-block;
-                padding-left: 5px;
-
-            }
-        </style>
-		<?php
+		/** Was an inline <style> block printed from admin_enqueue_scripts; now a real stylesheet */
+		wp_enqueue_style( 'xl-dashboard-css', plugin_dir_url( __FILE__ ) . 'assets/css/xl-dashboard.css', array(), '1.0' );
 	}
 
 }

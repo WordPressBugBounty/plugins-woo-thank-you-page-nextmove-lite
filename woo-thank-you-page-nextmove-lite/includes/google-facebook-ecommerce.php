@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Variables are scoped to this included tracking template.
 
 $order = wc_get_order( $order_id );
 if ( ! $order instanceof WC_Order ) {

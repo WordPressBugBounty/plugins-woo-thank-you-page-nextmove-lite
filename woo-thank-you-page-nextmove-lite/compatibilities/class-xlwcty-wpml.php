@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML hook names are external compatibility APIs.
 
 /**
  * Class XLWCTY_WPML
@@ -176,8 +177,8 @@ class XLWCTY_WPML {
 		}
 
 		// Also check for lang parameter
-		if ( isset( $_GET['lang'] ) ) {
-			$lang_param = sanitize_text_field( wp_unslash( $_GET['lang'] ) );
+		if ( isset( $_GET['lang'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
+			$lang_param = sanitize_text_field( wp_unslash( $_GET['lang'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, no state change
 			if ( isset( $active_languages[ $lang_param ] ) ) {
 				return $lang_param;
 			}

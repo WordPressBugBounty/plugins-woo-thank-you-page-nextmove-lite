@@ -1,15 +1,15 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-$ga_after_row_text_link = add_query_arg( array(
+$xlwcty_ga_after_row_text_link = add_query_arg( array(
 	'utm_source'   => 'nextmove-lite',
 	'utm_campaign' => 'settings',
 	'utm_medium'   => 'text-click',
 	'utm_term'     => 'javascript-event',
 ), 'https://xlplugins.com/docs/nextmove-woocommerce-thank-you-page/how-to/add-custom-javascript-events-thank-page/' );
 
-$ga_after_row_text = '<h4>' . __( 'Already set up Facebook Pixel or Google Analytics Events? You <em>don\'t need to</em> check these settings. Just ensure that your Pixels/Events are triggered on NextMove Thank You Page(s).', 'woo-thank-you-page-nextmove-lite' );
-$ga_after_row_text .= '<br/><br/>' . __( 'If you want to fire custom javascript events on thank you page, follow this', 'woo-thank-you-page-nextmove-lite' ) . ' <a href="' . $ga_after_row_text_link . '" target="_blank">link</a>.</h4>';
+$xlwcty_ga_after_row_text = '<h4>' . __( 'Already set up Facebook Pixel or Google Analytics Events? You <em>don\'t need to</em> check these settings. Just ensure that your Pixels/Events are triggered on NextMove Thank You Page(s).', 'woo-thank-you-page-nextmove-lite' );
+$xlwcty_ga_after_row_text .= '<br/><br/>' . __( 'If you want to fire custom javascript events on thank you page, follow this', 'woo-thank-you-page-nextmove-lite' ) . ' <a href="' . $xlwcty_ga_after_row_text_link . '" target="_blank">link</a>.</h4>';
 
 return array(
 	array(
@@ -103,7 +103,7 @@ return array(
 			'data-conditional-id'    => 'enable_fb_ecom_tracking',
 			'data-conditional-value' => 'on',
 		),
-		'after'       => __( '<p>Note: NextMove will send total order value and store currency based on order. <a href="https://developers.facebook.com/docs/facebook-pixel/pixel-with-ads/conversion-tracking#add-value" target="_blank">Click here</a> to know more.</p>', 'woo-thank-you-page-nextmove-lite' ),
+		'after'       => '<p>' . __( 'Note: NextMove will send total order value and store currency based on order. <a href="https://developers.facebook.com/docs/facebook-pixel/pixel-with-ads/conversion-tracking#add-value" target="_blank">Click here</a> to know more.', 'woo-thank-you-page-nextmove-lite' ) . '</p>',
 	),
 	array(
 		'name'        => __( 'Fire Facebook Purchase event with Order item\'s complete data i.e. product name, category & product_id.', 'woo-thank-you-page-nextmove-lite' ),
@@ -116,7 +116,7 @@ return array(
 			'data-conditional-id'    => 'enable_fb_ecom_tracking',
 			'data-conditional-value' => 'on',
 		),
-		'after'       => __( '<p>Note: Your Product catalog must be synced with Facebook. <a href="https://developers.facebook.com/docs/marketing-api/dynamic-product-ads/product-catalog" target="_blank">Click here</a> to know more.</p>', 'woo-thank-you-page-nextmove-lite' ),
+		'after'       => '<p>' . __( 'Note: Your Product catalog must be synced with Facebook. <a href="https://developers.facebook.com/docs/marketing-api/dynamic-product-ads/product-catalog" target="_blank">Click here</a> to know more.', 'woo-thank-you-page-nextmove-lite' ) . '</p>',
 	),
 	array(
 		'name'        => __( 'Setup advanced matching with the pixel', 'woo-thank-you-page-nextmove-lite' ),
@@ -129,7 +129,7 @@ return array(
 			'data-conditional-id'    => 'enable_fb_ecom_tracking',
 			'data-conditional-value' => 'on',
 		),
-		'after'       => __( '<p>Note: NextMove will send customer\'s email, name, phone, address fields whichever available in the order. <a href="https://developers.facebook.com/docs/facebook-pixel/pixel-with-ads/conversion-tracking#advanced_match" target="_blank">Click here</a> to know more.</p>', 'woo-thank-you-page-nextmove-lite' ),
+		'after'       => '<p>' . __( 'Note: NextMove will send customer\'s email, name, phone, address fields whichever available in the order. <a href="https://developers.facebook.com/docs/facebook-pixel/pixel-with-ads/conversion-tracking#advanced_match" target="_blank">Click here</a> to know more.', 'woo-thank-you-page-nextmove-lite' ) . '</p>',
 	),
 	array(
 		'name'        => __( 'Enable Google Analytics Tracking', 'woo-thank-you-page-nextmove-lite' ),
@@ -145,7 +145,7 @@ return array(
 		'desc'        => __( 'Log into your google analytics account to <a href="https://support.google.com/analytics/answer/1008080?hl=en#trackingID" target="_blank">find your ID</a>. eg: G-XXXXXXXX.', 'woo-thank-you-page-nextmove-lite' ),
 		'row_classes' => array( 'xlwcty_no_border', 'xlwcty_hide_label', 'xlwcty_pt0' ),
 		'before'      => '<p>' . __( 'Note: GA4 must be activated in your Google Analytics account. To enable GA4 <a href="https://support.google.com/analytics/answer/9304153?hl=en&ref_topic=9303319" target="_blank">click here for more information.</a>', 'woo-thank-you-page-nextmove-lite' ) . '</p><p>' . esc_html__( 'Google Analytics ID', 'woo-thank-you-page-nextmove-lite' ) . '</p>',
-		'after_row'   => $ga_after_row_text,
+		'after_row'   => $xlwcty_ga_after_row_text,
 		'type'        => 'text',
 		'attributes'  => array(
 			'data-conditional-id'    => 'enable_ga_ecom_tracking',

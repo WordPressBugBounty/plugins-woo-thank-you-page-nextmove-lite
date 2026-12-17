@@ -20,8 +20,8 @@ class XL_addons {
 	 * @return array Addons
 	 */
 	public static function get_installed_plugins() {
-		if ( ! empty( self::$installed_addon ) ) {
-			return self::$installed_addon;
+		if ( ! empty( self::$installed_addons ) ) {
+			return self::$installed_addons;
 		}
 		wp_cache_delete( 'plugins', 'plugins' );
 		$plugins     = self::get_plugins( true );
@@ -75,9 +75,10 @@ class XL_addons {
 			return self::$update_available;
 		}
 
+		/** The site transient is false until WordPress has checked for updates once */
 		$get_all = get_site_transient( 'update_plugins' );
 
-		self::$update_available = $get_all->response;
+		self::$update_available = ( is_object( $get_all ) && isset( $get_all->response ) && is_array( $get_all->response ) ) ? $get_all->response : array();
 
 		return self::$update_available;
 	}

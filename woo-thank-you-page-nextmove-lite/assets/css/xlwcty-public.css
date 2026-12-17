@@ -338,6 +338,13 @@ ul#wp-admin-bar-xlwcty_admin_page_node-default > li { width:270px;padding:0 10px
 .xlwcty_wrap .xlwcty_socialBox .xlwcty_social_icon ul li:before, .xlwcty_wrap .xlwcty_product .xlwcty_products li:before, .xlwcty_wrap .xlwcty_share .xlwcty_shareTab ul li:before { content: ''; height: 0; margin: 0; padding: 0; display: block; line-height: 0; overflow: hidden; }
 
 
+@media (min-width: 601px) {
+    .xlwcty_wrap .xlwcty_hide_desktop { display: none; }
+}
+@media (max-width: 600px) {
+    .xlwcty_wrap .xlwcty_hide_mobile { display: none; }
+}
+
 @media (max-width: 991px) {
     .xlwcty_col2_wrap .xlwcty_leftArea, .xlwcty_col2_wrap .xlwcty_rightArea { width: 100%; float: none; margin-left: 0; }
 }

@@ -31,7 +31,7 @@ class xlwcty_Input_Html_Always {
 
 	public function render( $field, $value = null ) {
 
-		_e( 'Trigger will always display for all shoppers on your site. This will override any other rule you define.', 'woo-thank-you-page-nextmove-lite' );
+		esc_html_e( 'Trigger will always display for all shoppers on your site. This will override any other rule you define.', 'woo-thank-you-page-nextmove-lite' );
 	}
 
 }

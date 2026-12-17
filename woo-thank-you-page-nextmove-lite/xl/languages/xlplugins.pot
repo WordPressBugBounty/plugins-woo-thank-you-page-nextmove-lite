@@ -1,0 +1,378 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-02T12:33:44+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: xlplugins\n"
+
+#: includes/class-xl-addon.php:133
+msgid "Plugin Is Installed."
+msgstr ""
+
+#: includes/class-xl-addon.php:139
+#: includes/class-xl-addon.php:148
+msgid "Get Add-On"
+msgstr ""
+
+#: includes/class-xl-addon.php:143
+msgid "Available For Install."
+msgstr ""
+
+#: includes/class-xl-addon.php:143
+msgid "Download Now"
+msgstr ""
+
+#: includes/class-xl-addon.php:152
+msgid "License Not Available."
+msgstr ""
+
+#: includes/class-xl-addon.php:152
+msgid "Purchase Now"
+msgstr ""
+
+#: includes/class-xl-admin-notifications.php:54
+#: includes/class-xl-process.php:63
+msgid "Action failed. Please refresh the page and retry."
+msgstr ""
+
+#: includes/class-xl-admin-notifications.php:58
+#: includes/class-xl-process.php:67
+msgid "Cheating huh?"
+msgstr ""
+
+#: includes/class-xl-dashboard-loader.php:160
+msgid "To enable this update please activate your XL license by visiting the Dashboard Page."
+msgstr ""
+
+#: includes/class-xl-dashboard-loader.php:221
+#: includes/class-xl-dashboard-loader.php:246
+#: includes/class-xl-dashboard-loader.php:276
+#: views/xl-tabs-tools.phtml:13
+msgid "Tools"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:47
+msgid "If you have a moment, please let us know why you are deactivating"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:48
+msgid "I no longer need the plugin"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:49
+msgid "I found a better plugin"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:50
+msgid "I only needed the plugin for a short period"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:51
+msgid "What's the plugin's name?"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:52
+msgid "The plugin broke my site"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:53
+msgid "The plugin suddenly stopped working"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:54
+msgctxt "the text of the \"other\" reason for deactivating the plugin that is shown in the modal box."
+msgid "Other"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:55
+msgid "Submit & Deactivate"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:56
+#: includes/class-xl-deactivation.php:57
+#: includes/class-xl-updater-licenses-table.php:138
+msgid "Deactivate"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:58
+msgid "Skip"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:59
+msgid "Yes - Deactivate"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:60
+msgctxt "the text of the cancel button of the plugin deactivation dialog box."
+msgid "Cancel"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:61
+msgid "I can't pay for it anymore"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:62
+msgid "What price would you feel comfortable paying?"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:63
+msgid "I couldn't understand how to make it work"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:64
+msgid "The plugin is great, but I need specific feature that you don't support"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:65
+msgid "The plugin is not working"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:66
+msgid "It's not what I was looking for"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:67
+msgid "The plugin didn't work as expected"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:68
+msgid "What feature?"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:69
+msgid "Kindly share what didn't work so we can fix it for future users..."
+msgstr ""
+
+#: includes/class-xl-deactivation.php:70
+msgid "What you've been looking for?"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:71
+msgid "What did you expect?"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:72
+msgid "The plugin didn't work"
+msgstr ""
+
+#: includes/class-xl-deactivation.php:73
+msgid "I don't like to share my information with you"
+msgstr ""
+
+#: includes/class-xl-opt-in-manager.php:292
+msgid "Weekly XL"
+msgstr ""
+
+#: includes/class-xl-process.php:54
+msgid "Plugin successfully deactivated."
+msgstr ""
+
+#: includes/class-xl-support.php:230
+msgid "Security check failed."
+msgstr ""
+
+#: includes/class-xl-support.php:235
+msgid "You do not have permission to perform this action."
+msgstr ""
+
+#: includes/class-xl-support.php:334
+msgid "All Plugins transients cleared."
+msgstr ""
+
+#: includes/class-xl-support.php:345
+msgid "Usage tracking settings successfully reset."
+msgstr ""
+
+#: includes/class-xl-support.php:349
+msgid "The link has expired or you are not allowed to do this. Please try again."
+msgstr ""
+
+#: includes/class-xl-support.php:370
+msgid "XLPlugins transients"
+msgstr ""
+
+#: includes/class-xl-support.php:371
+msgid "This tool will clear all the XLPlugins plugins transients cache."
+msgstr ""
+
+#: includes/class-xl-support.php:374
+msgid "Clear transients"
+msgstr ""
+
+#: includes/class-xl-support.php:379
+msgid "Reset usage tracking"
+msgstr ""
+
+#: includes/class-xl-support.php:380
+msgid "This will reset your usage tracking settings, causing it to show the opt-in again, so that you can manage your preferences."
+msgstr ""
+
+#: includes/class-xl-support.php:383
+msgid "Reset"
+msgstr ""
+
+#: includes/class-xl-updater-licenses-table.php:51
+msgid "No plugins available for activation."
+msgstr ""
+
+#. translators: %1$s: latest plugin version number
+#: includes/class-xl-updater-licenses-table.php:103
+#, php-format
+msgid "version %1$s available"
+msgstr ""
+
+#: includes/class-xl-updater-licenses-table.php:140
+msgid ""
+"\n"
+"Place your license key here"
+msgstr ""
+
+#. translators: %s: XLPlugins account login URL
+#: includes/class-xl-updater-licenses-table.php:156
+#, php-format
+msgid "This license has expired. Login to <a target=\"_blank\" href=\"%s\">Your Account</a> and renew your license."
+msgstr ""
+
+#. translators: %s: XLPlugins support URL
+#: includes/class-xl-updater-licenses-table.php:159
+#, php-format
+msgid "There is some issue with the license. Contact the XLPlugins <a target=\"_blank\" href=\"%s\">Support Team</a>."
+msgstr ""
+
+#. translators: %s: documentation URL about moving a license to another site
+#: includes/class-xl-updater-licenses-table.php:163
+#, php-format
+msgid "This license is associated with another site(s). And usage quota for this license has exceeded it's limit.  Purchase a new license or <a target=\"_blank\" href=\"%s\">transfer your license from one site to another</a>"
+msgstr ""
+
+#: includes/class-xl-updater-licenses-table.php:165
+msgid "Invalid Key"
+msgstr ""
+
+#: includes/class-xl-updater-licenses-table.php:236
+msgid "Plugin"
+msgstr ""
+
+#: includes/class-xl-updater-licenses-table.php:237
+msgid "Version"
+msgstr ""
+
+#: includes/class-xl-updater-licenses-table.php:238
+msgid "Key"
+msgstr ""
+
+#: includes/class-xl-updater-licenses-table.php:239
+msgid "Renews On"
+msgstr ""
+
+#: views/xl-deactivate-modal.phtml:52
+msgid "I have more specific reason"
+msgstr ""
+
+#: views/xl-deactivate-modal.phtml:143
+msgid "Processing..."
+msgstr ""
+
+#: views/xl-deactivate-modal.phtml:155
+#: views/xl-deactivate-modal.phtml:164
+msgid "Submit"
+msgstr ""
+
+#: views/xl-deactivate-modal.phtml:161
+msgid "An error occurred. Please try again later."
+msgstr ""
+
+#: views/xl-tabs-licenses.phtml:8
+msgid "Manage Licenses"
+msgstr ""
+
+#: views/xl-tabs-licenses.phtml:18
+#: views/xl-tabs-plugins.phtml:33
+#: views/xl-tabs-support.phtml:21
+#: views/xl-tabs-tools.phtml:23
+msgid "Licenses"
+msgstr ""
+
+#: views/xl-tabs-licenses.phtml:22
+#: views/xl-tabs-plugins.phtml:38
+#: views/xl-tabs-support.phtml:26
+#: views/xl-tabs-tools.phtml:28
+msgid "Support"
+msgstr ""
+
+#: views/xl-tabs-licenses.phtml:50
+msgid "Activate License"
+msgstr ""
+
+#: views/xl-tabs-licenses.phtml:58
+msgid "Note: You need to have valid license key to receive updates for these plugins. Get Your License Key."
+msgstr ""
+
+#: views/xl-tabs-licenses.phtml:60
+msgid "Click Here"
+msgstr ""
+
+#: views/xl-tabs-licenses.phtml:74
+#: views/xl-tabs-plugins.phtml:188
+#: views/xl-tabs-support.phtml:74
+msgid "Could not connect to server."
+msgstr ""
+
+#: views/xl-tabs-plugins.phtml:7
+msgid "View Plugins "
+msgstr ""
+
+#: views/xl-tabs-plugins.phtml:87
+msgid "Installed"
+msgstr ""
+
+#: views/xl-tabs-plugins.phtml:92
+msgid "More Details"
+msgstr ""
+
+#: views/xl-tabs-plugins.phtml:102
+msgid "Status:"
+msgstr ""
+
+#: views/xl-tabs-support.phtml:11
+msgid "Request Support"
+msgstr ""
+
+#: views/xl-tabs-support.phtml:59
+msgid "Do you need support? We are happy to help :)"
+msgstr ""
+
+#. translators: %s: link to the documentation
+#: views/xl-tabs-support.phtml:61
+#, php-format
+msgid "Please go through extensive documentation %s."
+msgstr ""
+
+#. translators: %s: "Raise the Ticket" link
+#: views/xl-tabs-support.phtml:63
+#, php-format
+msgid "If you are unable to find the answers, feel free to %s."
+msgstr ""
+
+#. translators: %s: "Raise the Ticket" link
+#: views/xl-tabs-support.phtml:63
+msgid "Raise the Ticket"
+msgstr ""
+
+#. translators: %s: "Contact Form" link
+#: views/xl-tabs-support.phtml:65
+#, php-format
+msgid "For any pre-sales questions, please fill out the %s."
+msgstr ""
+
+#. translators: %s: "Contact Form" link
+#: views/xl-tabs-support.phtml:65
+msgid "Contact Form"
+msgstr ""
